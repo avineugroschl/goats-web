@@ -1,0 +1,50 @@
+# What is old and what is current
+
+This file is the register of code that is no longer the way forward. Read it
+before changing anything. Every file listed as "whole file" also carries a
+`LEGACY since <date>` banner at its top.
+
+Rules:
+- Do not add features to anything listed here.
+- New work goes in its own clearly named place, never inside an old file.
+- When something moves from current to old, add a dated line to the change log
+  at the bottom and a row to the table, in the same commit.
+
+## Old operator portal (retired from 2026-11-24)
+
+The $25 a month operator package: apply, wait for approval, manage a court from
+a dashboard. Replaced by two separate self-serve products: paid listings
+($10 a month per facility, live on payment) and advertising.
+
+| What | Where | Still running? | Replaced by |
+|---|---|---|---|
+| Operator sign-in page | `src/app/operator/page.tsx`, `layout.tsx` (whole files) | Yes | Sign-in on `/list` |
+| Operator signup, 3 steps | `src/app/operator/signup/page.tsx` (whole file) | Yes | `/list` walkthrough |
+| Dashboard shell and paywall | `src/app/operator/dashboard/layout.tsx` (whole file) | Yes, for existing operators | `/my-courts` |
+| Dashboard pages: stats, court editor, notifications, settings, add court | `src/app/operator/dashboard/**` (whole files) | Yes, for existing operators | `/my-courts` |
+| Reservations calendar | `src/app/operator/dashboard/calendar/page.tsx` (whole file) | No. Off since launch (`RESERVATIONS_ENABLED = false`) | Nothing. The booking link covers it |
+| Court seat activation | `src/components/ActivateCourtModal.tsx` (whole file) | Yes | One subscription per facility |
+| Court switcher | `src/components/CourtSwitcher.tsx`, `src/lib/selected-court.tsx` (whole files) | Yes | Not needed |
+| Access and trial rules | `src/lib/operator-access.ts` (whole file) | Yes | Listing status worked out from Stripe |
+| Signup email checks | `src/lib/email-validation.ts`, `src/mailcheck.d.ts` (whole files) | Yes | Not carried over |
+| Applications tab in admin | `ApplicationsTab` in `src/app/admin/page.tsx` (part of file) | Yes, expected to sit empty | "Paid listings" admin section |
+| Operator types | `OperatorApplication`, `NewCourtData`, `Reservation`, `OperatorRecord`, `OperatorProfile`, operator fields on `Court` in `src/lib/types.ts` (part of file) | Yes | Listing types in `src/lib/listings/` |
+| Operator profile loading | operator parts of `src/lib/auth-context.tsx` (part of file) | Yes, admin sign-in depends on it | New pages read only the signed-in user |
+| Feature flags | `src/lib/features.ts` | Yes | Not needed by new code |
+| "Court Operators" nav link | `src/app/page.tsx` | Yes until the home page redesign lands | "List a court" and "Advertise" links |
+| `/operator` in the sitemap | `src/app/sitemap.ts` | Yes until the home page redesign lands | `/list-a-court`, `/advertise` |
+
+Server side (Stripe, emails, application triggers) lives in the app repo:
+`~/StudioProjects/GoatsApp/Goat`, see its own `LEGACY.md`.
+
+## Current (paid listings, started 2026-11-24)
+
+Filled in as each piece is built.
+
+| What | Where |
+|---|---|
+
+## Change log
+
+- 2026-11-24: Operator portal marked legacy. No behaviour change. Links to it
+  are still in place and come out with the home page redesign.

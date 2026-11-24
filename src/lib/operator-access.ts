@@ -1,3 +1,7 @@
+// LEGACY since 2026-11-24: old operator portal. Still works for existing
+// operators, but it is being replaced by the paid listing flow (/list and
+// /my-courts). Do not build on this file. Register: LEGACY.md at the repo root.
+
 // Who gets into the operator dashboard, and why.
 //
 // There are four ways an operator can have access — a paid Stripe
