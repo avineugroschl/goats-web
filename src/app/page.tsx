@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Doors } from "@/components/site/Doors";
+import { SITE_TXT } from "@/lib/listings/config";
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
 import { APP_CONFIG, getDeviceType, buildStoreUrl } from "@/lib/app-config";
@@ -94,7 +96,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-bg">
-      {/* ─── Nav — light, always shows Court Operators ─── */}
+      {/* ─── Nav: players first, then the two commercial doors (2026-11-24) ─── */}
       <nav className="relative z-30 flex items-center justify-between border-b border-black/[0.04] bg-white/80 px-6 py-4 backdrop-blur-lg sm:px-12">
         <div className="flex shrink-0 items-center gap-3">
           <img
@@ -114,10 +116,16 @@ export default function Home() {
             Browse Courts
           </Link>
           <Link
-            href="/operator"
+            href="/list-a-court"
             className="rounded-full border-2 border-text-primary/15 px-3 py-2 text-center font-display text-xs font-bold text-text-primary transition-all hover:border-teal hover:text-teal sm:px-6 sm:py-2.5 sm:text-sm"
           >
-            Court Operators
+            {SITE_TXT.nav.list}
+          </Link>
+          <Link
+            href="/advertise"
+            className="hidden px-2 py-2 text-center font-display text-sm font-bold text-text-primary transition-colors hover:text-teal sm:block"
+          >
+            {SITE_TXT.nav.advertise}
           </Link>
         </div>
       </nav>
@@ -278,6 +286,8 @@ export default function Home() {
           <span className="text-teal"> Just basketball.</span>
         </p>
       </section>
+
+      <Doors />
 
       {/* ─── CTA — light section ─── */}
       <section

@@ -43,11 +43,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.9,
     },
-    {
-      url: `${SITE}/operator`,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
+    // The old /operator portal is legacy and unlinked (see LEGACY.md).
+    { url: `${SITE}/list-a-court`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE}/advertise`, changeFrequency: "monthly", priority: 0.7 },
     ...hubEntries,
     ...courtEntries,
   ];

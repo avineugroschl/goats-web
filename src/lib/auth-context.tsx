@@ -40,9 +40,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const canEditCourts =
       isAdmin || (userSnap.exists() ? Boolean(userSnap.data().canEditCourts) : false);
 
+    // Resolve only once the first snapshot (or an error) has arrived, so
+    // `loading` stays true until the profile is actually known. Before
+    // 2026-11-24 this returned as soon as the listener was attached, and a
+    // direct visit to /admin saw "not loading, no profile" for a moment and
+    // bounced a real admin to the home page.
+    let settle: () => void = () => {};
+    const firstSnapshot = new Promise<void>((resolve) => { settle = resolve; });
+
     operatorUnsubRef.current = onSnapshot(
       doc(db, "operators", uid),
       (operatorSnap) => {
+        settle();
         if (operatorSnap.exists()) {
           const data = operatorSnap.data();
           setProfile({
@@ -86,8 +95,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       (err) => {
         console.error("operators snapshot error:", err);
+        settle();
       }
     );
+    await firstSnapshot;
   }
 
   async function refreshProfile() {

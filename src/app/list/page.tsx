@@ -2,12 +2,16 @@
 
 // Paid listing walkthrough: sign in, five steps, saved as you go.
 // Steps and fields mirror the apps' Add Court form (see lib/listings/config).
-// NOT YET WIRED (2026-11-24): the address lookup with a map pin, and payment.
+// Three ways in: a new or resumed draft (default, ?d=, ?new=1), or editing a
+// court that is already listed (?edit=<listingId>), which saves through the
+// server and never touches drafts.
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { Button, ChipGroup, Counter, Field, StepShell, inputClass } from "@/components/listing/ui";
 import { PageLoading, SignIn } from "@/components/listing/SignIn";
+import { AddressPicker } from "@/components/listing/AddressPicker";
+import { loadListing, startCheckout, updateListing } from "@/lib/listings/status";
 import {
   ACCESS_TYPES,
   CONDITIONS,
@@ -57,6 +61,9 @@ export default function ListPage() {
   const [fromReview, setFromReview] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadFailed, setUploadFailed] = useState(false);
+  const [editing, setEditing] = useState(false); // true = an already-listed court
+  const [sending, setSending] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
   const dirty = useRef(false);
 
   const set = <K extends keyof ListingForm>(k: K, v: ListingForm[K]) => {
@@ -71,6 +78,18 @@ export default function ListPage() {
     let cancelled = false;
     (async () => {
       const q = new URLSearchParams(window.location.search);
+      const editId = q.get("edit");
+      if (editId) {
+        const l = await loadListing(editId).catch(() => null);
+        if (cancelled) return;
+        if (!l || l.ownerId !== user.uid) return window.location.replace("/my-courts");
+        setForm({ ...EMPTY_FORM, ...l.form });
+        setPhoto(l.photo);
+        setStep(REVIEW);
+        setEditing(true);
+        setDraftId(l.id);
+        return;
+      }
       const wanted = q.get("d");
       let d = wanted ? await loadDraft(wanted).catch(() => null) : null;
       if (!d && q.get("new") !== "1") d = (await listDrafts(user.uid).catch(() => []))[0] ?? null;
@@ -89,13 +108,13 @@ export default function ListPage() {
 
   // Autosave: a short pause after any change, and on every step change.
   useEffect(() => {
-    if (!user || !draftId || !dirty.current) return;
+    if (!user || !draftId || !dirty.current || editing) return;
     const t = setTimeout(() => {
       dirty.current = false;
       saveDraft(user.uid, { id: draftId, form, photo, step }).catch(() => { dirty.current = true; });
     }, SAVE_DELAY_MS);
     return () => clearTimeout(t);
-  }, [user, draftId, form, photo, step]);
+  }, [user, draftId, form, photo, step, editing]);
 
   if (loading) return <PageLoading />;
   if (!signedIn || !user) return <SignIn />;
@@ -115,6 +134,34 @@ export default function ListPage() {
   function next() {
     if (!ok) return setTried(true);
     go(fromReview ? REVIEW : Math.min(step + 1, REVIEW));
+  }
+
+  // Pay (new court) or Save changes (listed court). Both go through the server.
+  async function finish() {
+    if (!user || !draftId || sending) return;
+    const bad = STEPS.findIndex((s) => Object.keys(stepProblems(s, form, Boolean(photo))).length > 0);
+    if (bad !== -1 || !photo) {
+      setStep(bad === -1 ? STEPS.indexOf("photo") : bad);
+      setFromReview(true);
+      setTried(true);
+      return;
+    }
+    setSending(true);
+    setSendFailed(false);
+    try {
+      if (editing) {
+        await updateListing({ listingId: draftId, form, photo });
+        window.location.assign("/my-courts");
+      } else {
+        dirty.current = false;
+        await saveDraft(user.uid, { id: draftId, form, photo, step });
+        const { url } = await startCheckout({ listingId: draftId });
+        window.location.assign(url);
+      }
+    } catch {
+      setSendFailed(true);
+      setSending(false);
+    }
   }
 
   async function pickPhoto(file: File) {
@@ -140,8 +187,10 @@ export default function ListPage() {
   const footer =
     id === "review" ? (
       <>
-        <Button variant="quiet" onClick={() => go(step - 1)} className="w-24">{TXT.back}</Button>
-        <Button variant="accent" className="flex-1">{TXT.review.pay}</Button>
+        <Button variant="quiet" onClick={() => (editing ? window.location.assign("/my-courts") : go(step - 1))} className="w-24">{TXT.back}</Button>
+        <Button variant="accent" busy={sending} onClick={finish} className="flex-1">
+          {editing ? (sending ? TXT.review.saving : TXT.review.save) : sending ? TXT.review.paying : TXT.review.pay}
+        </Button>
       </>
     ) : (
       <>
@@ -161,13 +210,16 @@ export default function ListPage() {
           <Field label={TXT.where.name} required error={err("name")}>
             {(i) => <input id={i} className={inputClass} value={form.name} placeholder={TXT.where.namePh} autoComplete="organization" onChange={(e) => set("name", e.target.value)} />}
           </Field>
-          <Field label={TXT.where.address} required error={err("address")}>
-            {(i) => <input id={i} className={inputClass} value={form.address} placeholder={TXT.where.addressPh} autoComplete="off" onChange={(e) => set("address", e.target.value)} />}
-          </Field>
-          {/* Map with a draggable pin goes here once the Google key exists. */}
-          <div className="flex h-44 items-center justify-center rounded-card border border-dashed border-line bg-bg text-[14px] text-text-secondary">
-            {TXT.where.mapHint}
-          </div>
+          <AddressPicker
+            address={form.address}
+            lat={form.lat}
+            lng={form.lng}
+            error={err("address")}
+            onChange={(v) => {
+              dirty.current = true;
+              setForm((f) => ({ ...f, ...v }));
+            }}
+          />
         </div>
       )}
 
@@ -301,12 +353,15 @@ export default function ListPage() {
             ))}
           </ul>
 
-          <div className="mt-5 rounded-card bg-ink p-4 text-white">
-            <p className="text-[20px] font-bold leading-tight">
-              {LISTING_PRICE.label} <span className="text-[14px] font-medium text-white/70">{LISTING_PRICE.per}</span>
-            </p>
-            <p className="mt-1 text-[14px] text-white/70">{TXT.review.liveNote}</p>
-          </div>
+          {!editing && (
+            <div className="mt-5 rounded-card bg-ink p-4 text-white">
+              <p className="text-[20px] font-bold leading-tight">
+                {LISTING_PRICE.label} <span className="text-[14px] font-medium text-white/70">{LISTING_PRICE.per}</span>
+              </p>
+              <p className="mt-1 text-[14px] text-white/70">{TXT.review.liveNote}</p>
+            </div>
+          )}
+          {sendFailed && <p role="alert" className="mt-3 text-[14px] text-coral-dark">{TXT.review.errPay}</p>}
         </div>
       )}
     </StepShell>

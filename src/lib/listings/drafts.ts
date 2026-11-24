@@ -28,6 +28,10 @@ import { AccessType, CourtCondition, CourtSetting, FacilityKindId, StepId, Three
 export type ListingForm = {
   name: string;
   address: string;
+  // Set only by picking an address from the lookup (then nudged by dragging
+  // the pin). null means the address was typed but never picked.
+  lat: number | null;
+  lng: number | null;
   kind: FacilityKindId | null;
   setting: CourtSetting | null;
   accessType: AccessType | null;
@@ -42,7 +46,7 @@ export type ListingForm = {
 };
 
 export const EMPTY_FORM: ListingForm = {
-  name: "", address: "", kind: null, setting: null, accessType: null, hoops: 2,
+  name: "", address: "", lat: null, lng: null, kind: null, setting: null, accessType: null, hoops: 2,
   hasLights: null, condition: null, threePointLine: null,
   hours: "", phone: "", bookingUrl: "", description: "",
 };
@@ -106,8 +110,11 @@ export async function deleteDraft(id: string): Promise<void> {
 // the owner's own folder (storage rules check the uid in the path).
 export async function uploadListingPhoto(uid: string, draftId: string, file: File): Promise<ListingPhoto> {
   const [card, full] = await Promise.all([processCourtCardImage(file), processCourtFullImage(file)]);
-  const cardRef = ref(storage, `listing_photos/${uid}/${draftId}_card.webp`);
-  const fullRef = ref(storage, `listing_photos/${uid}/${draftId}_full.webp`);
+  // A fresh name per upload: replacing a file in place would invalidate the
+  // URL a live court is already showing.
+  const stamp = Date.now();
+  const cardRef = ref(storage, `listing_photos/${uid}/${draftId}_${stamp}_card.webp`);
+  const fullRef = ref(storage, `listing_photos/${uid}/${draftId}_${stamp}_full.webp`);
   const meta = { contentType: "image/webp" };
   await Promise.all([uploadBytes(cardRef, card, meta), uploadBytes(fullRef, full, meta)]);
   const [cardUrl, fullUrl] = await Promise.all([getDownloadURL(cardRef), getDownloadURL(fullRef)]);
@@ -131,7 +138,7 @@ export function stepProblems(step: StepId, f: ListingForm, hasPhoto: boolean): R
   const p: Record<string, string> = {};
   if (step === "where") {
     if (!f.name.trim()) p.name = TXT.where.errName;
-    if (!f.address.trim()) p.address = TXT.where.errAddress;
+    if (!f.address.trim() || f.lat === null || f.lng === null) p.address = TXT.where.errAddress;
   } else if (step === "court") {
     if (!f.kind) p.kind = TXT.court.errKind;
     if (!f.setting) p.setting = TXT.court.errSetting;

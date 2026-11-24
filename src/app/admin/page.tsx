@@ -1,5 +1,6 @@
 "use client";
 
+import { PaidListingsTab } from "./PaidListingsTab";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -33,7 +34,7 @@ import PipelineAccuracyPanel from "@/components/PipelineAccuracyPanel";
 
 
 
-type AdminTab = "applications" | "courts" | "liveCourts" | "dashboard" | "ambassadors";
+type AdminTab = "applications" | "listings" | "courts" | "liveCourts" | "dashboard" | "ambassadors";
 type DashTab = "comments" | "feedback" | "users" | "profilePics" | "checkIns" | "ratings" | "deletedOperators" | "pipeline";
 
 
@@ -49,7 +50,7 @@ export default function AdminReviewPanel() {
   const isAdmin = Boolean(profile?.isAdmin);
   const isCourtsOnly = Boolean(profile?.canEditCourts) && !isAdmin;
   const [activeTab, setActiveTab] = useState<AdminTab>(
-    isCourtsOnly ? "courts" : "applications"
+    isCourtsOnly ? "courts" : "listings"
   );
 
   useEffect(() => {
@@ -68,7 +69,7 @@ export default function AdminReviewPanel() {
     if (typeof window === "undefined") return;
     const allowed: AdminTab[] = isCourtsOnly
       ? ["courts", "liveCourts"]
-      : ["applications", "courts", "liveCourts", "dashboard", "ambassadors"];
+      : ["listings", "applications", "courts", "liveCourts", "dashboard", "ambassadors"];
     const tab = new URLSearchParams(window.location.search).get("tab");
     if (allowed.includes(tab as AdminTab)) {
       setActiveTab(tab as AdminTab);
@@ -136,6 +137,8 @@ export default function AdminReviewPanel() {
       <div className="border-b border-dash-border px-6 sm:px-12">
         <div className="mx-auto flex max-w-5xl gap-1 pt-4">
           {([
+            { id: "listings" as const, label: "Paid Listings" },
+            // LEGACY tab (old operator portal, see LEGACY.md). Kept for existing operators.
             { id: "applications" as const, label: "Operator Applications" },
             { id: "courts" as const, label: "Pending Courts" },
             { id: "liveCourts" as const, label: "All Courts" },
@@ -158,6 +161,7 @@ export default function AdminReviewPanel() {
       </div>
 
       <div className="mx-auto max-w-5xl px-6 py-8 sm:px-12">
+        {activeTab === "listings" && !isCourtsOnly && <PaidListingsTab />}
         {activeTab === "applications" && !isCourtsOnly && <ApplicationsTab />}
         {activeTab === "courts" && <PendingCourtsTab />}
         {activeTab === "liveCourts" && <LiveCourtsTab />}
