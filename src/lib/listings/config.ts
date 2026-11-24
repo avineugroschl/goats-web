@@ -51,4 +51,37 @@ export const TXT = {
     errKind: "Pick the kind of place",
     errSetting: "Pick indoor or outdoor",
   },
+  access: {
+    title: "Hours and how to get in",
+    hours: "Hours",
+    hoursPh: "Daily 6am to 10pm",
+    access: "How players get in",
+    accessPh: "Drop-in price, rental, membership",
+    booking: "Booking link",
+    bookingPh: "https://",
+    phone: "Phone",
+    phonePh: "(732) 555 0100",
+    errAccess: "Say how players get in",
+    errBooking: "Check the link",
+  },
+  photo: {
+    title: "Photo and description",
+    add: "Add a photo",
+    change: "Change photo",
+    description: "Description",
+    descriptionPh: "What should players know before they come?",
+    errPhoto: "Add a photo of the court",
+    errDescription: "Add a short description",
+  },
+  review: {
+    title: "Review your court",
+    hint: "This is how it looks in the app.",
+    edit: "Edit",
+    liveNote: "Live as soon as you pay. Cancel any time.",
+    pay: "Pay and go live",
+    backToReview: "Back to review",
+    rows: { where: "Where", court: "Court", access: "Hours and access", photo: "Photo and description" },
+  },
 } as const;
+
+export const DESCRIPTION_MAX = 400;
