@@ -38,6 +38,13 @@
   --color-text-muted: #999999;
   --color-text-on-dark: #FFFFFF;
 
+  /* Paid listing flow (2026-11-24). Ink is the same black the apps use for
+     primary text; line is the one border colour; two radii, by size. */
+  --color-ink: #1A1A1A;
+  --color-line: #DCDCE1;
+  --radius-control: 12px;
+  --radius-card: 20px;
+
   /* Font families */
   --font-display: 'Syne', sans-serif;
   --font-body: 'DM Sans', sans-serif;
