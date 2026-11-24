@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "generate-qr": "node scripts/generate-qr.mjs"
+    "generate-qr": "node scripts/generate-qr.mjs",
+    "dev:local": "NEXT_PUBLIC_EMULATORS=1 next dev -p 3111"
   },
   "dependencies": {
     "@next/third-parties": "^15.5.14",

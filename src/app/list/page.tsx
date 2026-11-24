@@ -1,92 +1,113 @@
 "use client";
 
-// Paid listing walkthrough. SAMPLE STAGE (2026-11-24): all five steps, kept
-// in the browser only. Sign-in, saved drafts, the address lookup with a map
-// pin, and payment are wired in next.
+// Paid listing walkthrough: sign in, five steps, saved as you go.
+// Steps and fields mirror the apps' Add Court form (see lib/listings/config).
+// NOT YET WIRED (2026-11-24): the address lookup with a map pin, and payment.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/lib/auth-context";
 import { Button, ChipGroup, Counter, Field, StepShell, inputClass } from "@/components/listing/ui";
+import { PageLoading, SignIn } from "@/components/listing/SignIn";
 import {
-  CourtSetting,
+  ACCESS_TYPES,
+  CONDITIONS,
   DESCRIPTION_MAX,
   FACILITY_KINDS,
-  FacilityKindId,
   HOOPS_MAX,
   HOOPS_MIN,
   LISTING_PRICE,
   SETTINGS,
   STEPS,
-  StepId,
+  THREE_POINT_LINES,
   TXT,
 } from "@/lib/listings/config";
+import {
+  EMPTY_FORM,
+  ListingForm,
+  ListingPhoto,
+  listDrafts,
+  loadDraft,
+  newDraftId,
+  saveDraft,
+  stepProblems,
+  uploadListingPhoto,
+} from "@/lib/listings/drafts";
 
-type Form = {
-  name: string;
-  address: string;
-  kind: FacilityKindId | null;
-  setting: CourtSetting | null;
-  hoops: number;
-  hours: string;
-  access: string;
-  bookingUrl: string;
-  phone: string;
-  description: string;
-};
-
-const EMPTY: Form = {
-  name: "", address: "", kind: null, setting: null, hoops: 2,
-  hours: "", access: "", bookingUrl: "", phone: "", description: "",
-};
-
-const SETTING_OPTIONS = SETTINGS.map((s) => ({ id: s, label: s }));
+const opts = <T extends string>(list: readonly T[]) => list.map((v) => ({ id: v, label: v }));
+const SETTING_OPTIONS = opts(SETTINGS);
+const ACCESS_OPTIONS = opts(ACCESS_TYPES);
+const CONDITION_OPTIONS = opts(CONDITIONS);
+const THREE_POINT_OPTIONS = opts(THREE_POINT_LINES);
+const YES_NO = [
+  { id: "yes" as const, label: TXT.court.yes },
+  { id: "no" as const, label: TXT.court.no },
+];
 const REVIEW = STEPS.indexOf("review");
-
-function looksLikeUrl(v: string) {
-  try {
-    const u = new URL(v);
-    return u.protocol === "https:" || u.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
-
-// What is missing on a step. This one function owns "is this step done": the
-// dulled Next button, the field messages and the review screen all read it.
-function problems(step: StepId, f: Form, hasPhoto: boolean): Record<string, string> {
-  const p: Record<string, string> = {};
-  if (step === "where") {
-    if (!f.name.trim()) p.name = TXT.where.errName;
-    if (!f.address.trim()) p.address = TXT.where.errAddress;
-  } else if (step === "court") {
-    if (!f.kind) p.kind = TXT.court.errKind;
-    if (!f.setting) p.setting = TXT.court.errSetting;
-  } else if (step === "access") {
-    if (!f.access.trim()) p.access = TXT.access.errAccess;
-    if (f.bookingUrl.trim() && !looksLikeUrl(f.bookingUrl.trim())) p.bookingUrl = TXT.access.errBooking;
-  } else if (step === "photo") {
-    if (!hasPhoto) p.photo = TXT.photo.errPhoto;
-    if (!f.description.trim()) p.description = TXT.photo.errDescription;
-  }
-  return p;
-}
+const SAVE_DELAY_MS = 800;
 
 export default function ListPage() {
+  const { user, loading } = useAuth();
+  const signedIn = Boolean(user && !user.isAnonymous);
+
+  const [draftId, setDraftId] = useState<string | null>(null); // null until the draft is resolved
+  const [form, setForm] = useState<ListingForm>(EMPTY_FORM);
+  const [photo, setPhoto] = useState<ListingPhoto | null>(null);
   const [step, setStep] = useState(0);
   const [tried, setTried] = useState(false);
   const [fromReview, setFromReview] = useState(false);
-  const [form, setForm] = useState<Form>(EMPTY);
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const [uploading, setUploading] = useState(false);
+  const [uploadFailed, setUploadFailed] = useState(false);
+  const dirty = useRef(false);
 
-  // Release the preview when it is replaced or the page closes.
-  useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl); }, [photoUrl]);
+  const set = <K extends keyof ListingForm>(k: K, v: ListingForm[K]) => {
+    dirty.current = true;
+    setForm((f) => ({ ...f, [k]: v }));
+  };
+
+  // Resolve which draft this visit works on: ?d=<id>, or the most recent
+  // unfinished one, or a fresh one (also when ?new=1).
+  useEffect(() => {
+    if (!signedIn || !user) return;
+    let cancelled = false;
+    (async () => {
+      const q = new URLSearchParams(window.location.search);
+      const wanted = q.get("d");
+      let d = wanted ? await loadDraft(wanted).catch(() => null) : null;
+      if (!d && q.get("new") !== "1") d = (await listDrafts(user.uid).catch(() => []))[0] ?? null;
+      if (cancelled) return;
+      if (d) {
+        setForm(d.form);
+        setPhoto(d.photo);
+        setStep(Math.min(Math.max(d.step, 0), REVIEW));
+        setDraftId(d.id);
+      } else {
+        setDraftId(newDraftId());
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [signedIn, user]);
+
+  // Autosave: a short pause after any change, and on every step change.
+  useEffect(() => {
+    if (!user || !draftId || !dirty.current) return;
+    const t = setTimeout(() => {
+      dirty.current = false;
+      saveDraft(user.uid, { id: draftId, form, photo, step }).catch(() => { dirty.current = true; });
+    }, SAVE_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [user, draftId, form, photo, step]);
+
+  if (loading) return <PageLoading />;
+  if (!signedIn || !user) return <SignIn />;
+  if (!draftId) return <PageLoading />;
 
   const id = STEPS[step];
-  const missing = problems(id, form, Boolean(photoUrl));
-  const ok = Object.keys(missing).length === 0;
+  const missing = stepProblems(id, form, Boolean(photo));
+  const ok = Object.keys(missing).length === 0 && !uploading;
   const err = (k: string) => (tried ? missing[k] : undefined);
 
   function go(to: number, viaReview = false) {
+    dirty.current = true;
     setTried(false);
     setFromReview(viaReview);
     setStep(to);
@@ -96,8 +117,25 @@ export default function ListPage() {
     go(fromReview ? REVIEW : Math.min(step + 1, REVIEW));
   }
 
+  async function pickPhoto(file: File) {
+    if (!user || !draftId) return;
+    setUploading(true);
+    setUploadFailed(false);
+    try {
+      const urls = await uploadListingPhoto(user.uid, draftId, file);
+      dirty.current = true;
+      setPhoto(urls);
+    } catch {
+      setUploadFailed(true);
+    } finally {
+      setUploading(false);
+    }
+  }
+
   const kindLabel = FACILITY_KINDS.find((k) => k.id === form.kind)?.label ?? "";
-  const facts = [form.setting, `${form.hoops} ${form.hoops === 1 ? "hoop" : "hoops"}`, kindLabel].filter(Boolean).join(", ");
+  const facts = [form.setting, `${form.hoops} ${form.hoops === 1 ? "hoop" : "hoops"}`, form.accessType, kindLabel]
+    .filter(Boolean)
+    .join(", ");
 
   const footer =
     id === "review" ? (
@@ -141,40 +179,66 @@ export default function ListPage() {
           <Field label={TXT.court.setting} required error={err("setting")}>
             {() => <ChipGroup options={SETTING_OPTIONS} value={form.setting} onChange={(v) => set("setting", v)} />}
           </Field>
-          <Field label={TXT.court.hoops}>
+          {form.setting === "Outdoor" && (
+            <Field label={TXT.court.lights} required error={err("hasLights")}>
+              {() => (
+                <ChipGroup
+                  options={YES_NO}
+                  value={form.hasLights === null ? null : form.hasLights ? "yes" : "no"}
+                  onChange={(v) => set("hasLights", v === "yes")}
+                />
+              )}
+            </Field>
+          )}
+          <Field label={TXT.court.access} required error={err("accessType")}>
+            {() => <ChipGroup columns={3} options={ACCESS_OPTIONS} value={form.accessType} onChange={(v) => set("accessType", v)} />}
+          </Field>
+          <Field label={TXT.court.hoops} required>
             {() => <Counter label="hoops" value={form.hoops} min={HOOPS_MIN} max={HOOPS_MAX} onChange={(n) => set("hoops", n)} />}
           </Field>
         </div>
       )}
 
-      {id === "access" && (
+      {id === "details" && (
         <div>
-          <Field label={TXT.access.access} required error={err("access")}>
-            {(i) => <input id={i} className={inputClass} value={form.access} placeholder={TXT.access.accessPh} onChange={(e) => set("access", e.target.value)} />}
+          <Field label={TXT.details.condition} required error={err("condition")}>
+            {() => <ChipGroup columns={3} options={CONDITION_OPTIONS} value={form.condition} onChange={(v) => set("condition", v)} />}
           </Field>
-          <Field label={TXT.access.hours}>
-            {(i) => <input id={i} className={inputClass} value={form.hours} placeholder={TXT.access.hoursPh} onChange={(e) => set("hours", e.target.value)} />}
+          <Field label={TXT.details.threePoint} required error={err("threePointLine")}>
+            {() => <ChipGroup columns={3} options={THREE_POINT_OPTIONS} value={form.threePointLine} onChange={(v) => set("threePointLine", v)} />}
           </Field>
-          <Field label={TXT.access.booking} error={err("bookingUrl")}>
-            {(i) => <input id={i} className={inputClass} type="url" inputMode="url" value={form.bookingUrl} placeholder={TXT.access.bookingPh} autoComplete="url" onChange={(e) => set("bookingUrl", e.target.value)} />}
+          <Field label={TXT.details.hours} required error={err("hours")}>
+            {(i) => <input id={i} className={inputClass} value={form.hours} placeholder={TXT.details.hoursPh} onChange={(e) => set("hours", e.target.value)} />}
           </Field>
-          <Field label={TXT.access.phone}>
-            {(i) => <input id={i} className={inputClass} type="tel" inputMode="tel" value={form.phone} placeholder={TXT.access.phonePh} autoComplete="tel" onChange={(e) => set("phone", e.target.value)} />}
+          <Field label={TXT.details.phone} required error={err("phone")}>
+            {(i) => <input id={i} className={inputClass} type="tel" inputMode="tel" value={form.phone} placeholder={TXT.details.phonePh} autoComplete="tel" onChange={(e) => set("phone", e.target.value)} />}
+          </Field>
+          <Field label={TXT.details.booking} error={err("bookingUrl")}>
+            {(i) => <input id={i} className={inputClass} type="url" inputMode="url" value={form.bookingUrl} placeholder={TXT.details.bookingPh} autoComplete="url" onChange={(e) => set("bookingUrl", e.target.value)} />}
           </Field>
         </div>
       )}
 
       {id === "photo" && (
         <div>
-          <Field label={photoUrl ? TXT.photo.change : TXT.photo.add} required error={err("photo")}>
+          <Field
+            label={photo ? TXT.photo.change : TXT.photo.add}
+            required
+            error={uploadFailed ? TXT.photo.errUpload : err("photo")}
+          >
             {(i) => (
-              <label htmlFor={i} className="block cursor-pointer overflow-hidden rounded-card border border-dashed border-line bg-bg focus-within:border-ink">
-                {photoUrl ? (
+              <label htmlFor={i} className="relative block cursor-pointer overflow-hidden rounded-card border border-dashed border-line bg-bg focus-within:border-ink">
+                {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photoUrl} alt="" className="aspect-[3/2] w-full object-cover" />
+                  <img src={photo.cardUrl} alt="" className="aspect-[3/2] w-full object-cover" />
                 ) : (
                   <span className="flex aspect-[3/2] w-full items-center justify-center text-[15px] font-medium text-text-secondary">
-                    {TXT.photo.add}
+                    {uploading ? TXT.photo.uploading : TXT.photo.add}
+                  </span>
+                )}
+                {uploading && photo && (
+                  <span className="absolute inset-0 flex items-center justify-center bg-white/70 text-[15px] font-medium text-ink">
+                    {TXT.photo.uploading}
                   </span>
                 )}
                 <input
@@ -184,7 +248,8 @@ export default function ListPage() {
                   className="sr-only"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (file) setPhotoUrl(URL.createObjectURL(file));
+                    if (file) pickPhoto(file);
+                    e.target.value = "";
                   }}
                 />
               </label>
@@ -194,7 +259,7 @@ export default function ListPage() {
             {(i) => (
               <textarea
                 id={i}
-                rows={4}
+                rows={5}
                 maxLength={DESCRIPTION_MAX}
                 className={`${inputClass} h-auto resize-none py-3 leading-[1.45]`}
                 value={form.description}
@@ -209,9 +274,9 @@ export default function ListPage() {
       {id === "review" && (
         <div className="pb-6">
           <div className="overflow-hidden rounded-card border border-line">
-            {photoUrl && (
+            {photo && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photoUrl} alt="" className="aspect-[3/2] w-full object-cover" />
+              <img src={photo.cardUrl} alt="" className="aspect-[3/2] w-full object-cover" />
             )}
             <div className="p-4">
               <p className="text-[18px] font-bold leading-tight text-ink">{form.name}</p>
@@ -222,7 +287,7 @@ export default function ListPage() {
           <p className="mt-2 text-[13px] text-text-secondary">{TXT.review.hint}</p>
 
           <ul className="mt-5 divide-y divide-line border-y border-line">
-            {(["where", "court", "access", "photo"] as const).map((s) => (
+            {(["where", "court", "details", "photo"] as const).map((s) => (
               <li key={s} className="flex items-center justify-between py-3">
                 <span className="text-[15px] text-ink">{TXT.review.rows[s]}</span>
                 <button

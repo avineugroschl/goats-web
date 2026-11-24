@@ -19,20 +19,63 @@ export const FACILITY_KINDS = [
 ] as const;
 export type FacilityKindId = (typeof FACILITY_KINDS)[number]["id"];
 
-// Same values the apps and the admin court form use for `setting`.
+// The lists below are the SAME values, in the same order, as the Add Court form
+// in the apps (iOS AddCourtScreen, Android equivalent) and the admin court form
+// (src/app/admin/courts/CourtForm.tsx). A court made from a paid listing must
+// be indistinguishable from any other court, so change them together.
 export const SETTINGS = ["Indoor", "Outdoor"] as const;
 export type CourtSetting = (typeof SETTINGS)[number];
+export const ACCESS_TYPES = ["Public", "Private", "Membership"] as const;
+export type AccessType = (typeof ACCESS_TYPES)[number];
+export const CONDITIONS = ["Below Average", "Okay", "Solid", "Good", "Very Good"] as const;
+export type CourtCondition = (typeof CONDITIONS)[number];
+export const THREE_POINT_LINES = ["None", "High School", "Old NCAA", "FIBA", "NBA"] as const;
+export type ThreePointLine = (typeof THREE_POINT_LINES)[number];
 
 export const HOOPS_MIN = 1;
 export const HOOPS_MAX = 40;
 
 // Step order. The progress bar and Back/Next both derive from this list.
-export const STEPS = ["where", "court", "access", "photo", "review"] as const;
+export const STEPS = ["where", "court", "details", "photo", "review"] as const;
 export type StepId = (typeof STEPS)[number];
+
+// Unfinished drafts one account can hold at a time.
+export const MAX_DRAFTS = 3;
 
 export const TXT = {
   back: "Back",
   next: "Next",
+  signIn: {
+    title: "Sign in to list your court",
+    google: "Continue with Google",
+    or: "or",
+    email: "Email",
+    password: "Password",
+    go: "Continue",
+    toCreate: "New here? Create an account",
+    toSignIn: "Have an account? Sign in",
+    forgot: "Forgot password?",
+    resetSent: "Check your email for a reset link.",
+    errEmail: "Check the email",
+    errPassword: "Use at least 6 characters",
+    errWrong: "That email and password do not match.",
+    errTaken: "That email already has an account. Sign in instead.",
+    errOther: "That did not work. Try again.",
+  },
+  my: {
+    title: "My courts",
+    signOut: "Sign out",
+    add: "Add a court",
+    untitled: "Untitled court",
+    draft: (step: number, total: number) => `Draft, step ${step} of ${total}`,
+    resume: "Continue",
+    remove: "Delete",
+    removeAsk: "Delete this draft?",
+    removeYes: "Yes, delete",
+    removeNo: "Keep it",
+    empty: "List your first court.",
+    full: "Finish or delete a draft to start another.",
+  },
   where: {
     title: "Where is it?",
     name: "Name",
@@ -47,31 +90,42 @@ export const TXT = {
     title: "About the court",
     kind: "Kind of place",
     setting: "Setting",
+    access: "Access",
     hoops: "Hoops",
+    lights: "Lights for night play",
+    yes: "Yes",
+    no: "No",
     errKind: "Pick the kind of place",
     errSetting: "Pick indoor or outdoor",
+    errAccess: "Pick who can play here",
+    errLights: "Pick yes or no",
   },
-  access: {
-    title: "Hours and how to get in",
+  details: {
+    title: "Court details",
+    condition: "Court condition",
+    threePoint: "Three-point line",
     hours: "Hours",
     hoursPh: "Daily 6am to 10pm",
-    access: "How players get in",
-    accessPh: "Drop-in price, rental, membership",
-    booking: "Booking link",
-    bookingPh: "https://",
     phone: "Phone",
     phonePh: "(732) 555 0100",
-    errAccess: "Say how players get in",
+    booking: "Booking link",
+    bookingPh: "https://",
+    errCondition: "Pick the condition",
+    errThreePoint: "Pick the three-point line",
+    errHours: "Add the hours",
+    errPhone: "Add a phone number",
     errBooking: "Check the link",
   },
   photo: {
     title: "Photo and description",
     add: "Add a photo",
     change: "Change photo",
-    description: "Description",
-    descriptionPh: "What should players know before they come?",
+    uploading: "Uploading",
+    description: "Describe the court",
+    descriptionPh: "What it costs to play, how to book or get in, the floor and rims, parking, anything a player should know before coming.",
     errPhoto: "Add a photo of the court",
-    errDescription: "Add a short description",
+    errUpload: "The photo did not upload. Try again.",
+    errDescription: "Describe the court for players",
   },
   review: {
     title: "Review your court",
@@ -80,7 +134,7 @@ export const TXT = {
     liveNote: "Live as soon as you pay. Cancel any time.",
     pay: "Pay and go live",
     backToReview: "Back to review",
-    rows: { where: "Where", court: "Court", access: "Hours and access", photo: "Photo and description" },
+    rows: { where: "Where", court: "About the court", details: "Court details", photo: "Photo and description" },
   },
 } as const;
 

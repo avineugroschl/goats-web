@@ -43,8 +43,16 @@ Filled in as each piece is built.
 
 | What | Where |
 |---|---|
+| Price, option lists, step order, every string | `src/lib/listings/config.ts` |
+| Draft type, save/load, photo upload, "is this step done" | `src/lib/listings/drafts.ts` |
+| Button, Field, chips, counter, step frame | `src/components/listing/ui.tsx` |
+| Sign-in screen | `src/components/listing/SignIn.tsx` |
+| Walkthrough | `src/app/list/page.tsx` |
+| My courts | `src/app/my-courts/page.tsx` |
+| Local test mode | `npm run dev:local` + `local-listings.sh` in the app repo |
 
 ## Change log
 
 - 2026-11-24: Operator portal marked legacy. No behaviour change. Links to it
   are still in place and come out with the home page redesign.
+- 2026-11-24: Paid listing walkthrough, sign-in, saved drafts and My courts built on branch `paid-listings` (local only). Payment, address lookup and sales pages not built yet.
