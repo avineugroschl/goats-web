@@ -4,7 +4,7 @@
 // a person types is ever lost. Same Firebase accounts as the apps.
 
 import { useState } from "react";
-import Link from "next/link";
+import { SiteNav } from "@/components/site/SiteNav";
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
@@ -72,13 +72,13 @@ export function SignIn({ title = T.title, showPrice = true }: { title?: string; 
     "rounded text-[14px] font-medium text-ink underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg sm:items-center sm:justify-center sm:py-10">
-      <div className="flex w-full flex-1 flex-col bg-white px-5 pb-8 pt-4 sm:max-w-[440px] sm:flex-none sm:rounded-card sm:border sm:border-line sm:px-8 sm:pt-6">
-        <Link href="/" className="wordmark text-[18px] text-ink">G.O.A.T.S</Link>
-        <h1 className="mt-10 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{title}</h1>
+    <div className="flex min-h-dvh flex-col bg-paper">
+      <SiteNav />
+      <div className="flex w-full flex-1 flex-col bg-white px-5 pb-8 sm:mx-auto sm:my-12 sm:max-w-[440px] sm:flex-none sm:rounded-card sm:border sm:border-line-warm sm:px-8">
+        <h1 className="mt-8 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{title}</h1>
         {showPrice && (
           <p className="mt-2 text-[15px] text-text-secondary">
-            {LISTING_PRICE.label} {LISTING_PRICE.per}
+            {LISTING_PRICE.label}
           </p>
         )}
 
@@ -119,7 +119,7 @@ export function SignIn({ title = T.title, showPrice = true }: { title?: string; 
 // Small centred spinner for the moment before we know who is signed in.
 export function PageLoading() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-bg" role="status" aria-label="Loading">
+    <div className="flex min-h-dvh items-center justify-center bg-paper" role="status" aria-label="Loading">
       <div className="h-7 w-7 animate-spin rounded-full border-2 border-ink border-t-transparent motion-reduce:animate-none" />
     </div>
   );

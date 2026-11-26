@@ -1,5 +1,7 @@
 "use client";
 
+import { PhotoHero, heroH1 } from "@/components/site/PhotoHero";
+import Footer from "@/components/Footer";
 import { useEffect, useLayoutEffect, useState, useMemo, useRef } from "react";
 import { stateNameFor } from "@/lib/us-states";
 import { Court } from "@/lib/types";
@@ -12,6 +14,11 @@ const NYC = { lat: 40.7128, lng: -73.9060 };
 // Module-level cache: survives client-side back navigation so returning to
 // this page renders the full list instantly — no spinner, no scroll jump.
 let courtsCache: Court[] | null = null;
+
+// How many courts the list shows at first and adds per "Show more". Kept at
+// module level like the cache, so coming back from a court keeps your place.
+const PAGE = 12;
+let shownCache = PAGE;
 
 // Record the current scroll position when navigating away from this page
 // (to a court, home, etc.) so a soft-nav back restores exactly where you left.
@@ -44,9 +51,13 @@ function getDistanceMiles(
 export default function CourtsPage() {
   const [courts, setCourts] = useState<Court[]>(courtsCache ?? []);
   const [loading, setLoading] = useState(courtsCache === null);
-  const [search, setSearch] = useState(() =>
-    typeof window !== "undefined" ? sessionStorage.getItem("courts_search") || "" : ""
-  );
+  // A search from the home page arrives as ?q=; otherwise restore the last one.
+  const [search, setSearch] = useState(() => {
+    if (typeof window === "undefined") return "";
+    const q = new URLSearchParams(window.location.search).get("q");
+    return q !== null ? q : sessionStorage.getItem("courts_search") || "";
+  });
+  const [shown, setShown] = useState(shownCache);
   const didRestoreScroll = useRef(false);
   // True only when the list was already cached at mount — i.e. we soft-
   // navigated back from a details page. On a fresh load/refresh the module
@@ -238,41 +249,39 @@ export default function CourtsPage() {
   }, [courts, search, userLocation]);
 
   return (
-    <main className="mx-auto min-h-screen max-w-3xl px-4 py-8">
-      {/* Header */}
-      <div className="mb-6 flex items-center gap-4">
-        <Link href="/" onClick={saveScrollPosition} className="flex items-center gap-3 transition-opacity hover:opacity-80">
-          <img src="/app-icon.png" alt="G.O.A.T.S" className="h-8 w-8 rounded-lg" />
-          <h1 className="wordmark text-base">G.O.A.T.S</h1>
-        </Link>
+    <div className="bg-paper">
+    <PhotoHero current="courts" src="/site/hero-courts.jpg" alt="An empty gym with a hoop on the far wall" position="object-[50%_35%]" scrim="bg-black/35" compact onNavigate={saveScrollPosition}>
+      <h1 className={heroH1}>Basketball courts</h1>
+      <div className="mt-6 flex h-14 w-full max-w-[640px] items-center gap-3 rounded-full bg-white px-5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.5)]">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="shrink-0 text-text-secondary" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" />
+          <path d="M13.5 13.5L17 17" />
+        </svg>
+        <input
+          type="search"
+          aria-label="Search for a court"
+          placeholder="Search for a court"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="h-full min-w-0 flex-1 bg-transparent text-left text-[16px] text-ink outline-none placeholder:text-text-secondary"
+        />
       </div>
-
-      {/* Get the app CTA */}
-      <GetAppCta className="mb-6" />
-
-      {/* Search */}
-      <input
-        type="text"
-        placeholder="Search for a court..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="mb-4 w-full rounded-xl border border-surface-variant bg-surface px-4 py-3 text-text-primary placeholder-text-muted outline-none focus:border-teal"
-      />
-
+    </PhotoHero>
+    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-10">
       {/* Location */}
       <div className="mb-6 flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-text-muted">Results for:</span>
+          <span className="text-sm text-text-secondary">Results for:</span>
           <button
             onClick={() => setShowAddressInput(!showAddressInput)}
-            className="text-sm font-semibold text-teal hover:text-teal-dark"
+            className="text-sm font-semibold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal"
           >
             {locationLabel}
           </button>
           {locationLabel !== "Your Location" && hasGeoPermission && (
             <button
               onClick={useMyLocation}
-              className="text-xs text-text-muted hover:text-teal"
+              className="text-xs text-text-secondary hover:text-ink"
             >
               (use my location)
             </button>
@@ -289,7 +298,7 @@ export default function CourtsPage() {
                   setLocationLabel("NYC");
                 }
               }}
-              className="text-xs text-text-muted hover:text-coral"
+              className="text-xs text-text-secondary hover:text-ink"
             >
               &times;
             </button>
@@ -313,7 +322,7 @@ export default function CourtsPage() {
                   geocodeAddress(customAddress.trim());
                 }
               }}
-              className="flex-1 rounded-xl border border-surface-variant bg-surface px-4 py-2 text-sm text-text-primary placeholder-text-muted outline-none focus:border-teal"
+              className="flex-1 rounded-control border border-line-warm bg-white px-4 py-2 text-sm text-text-primary placeholder:text-text-secondary outline-none focus:border-ink"
             />
             <button
               onClick={() => {
@@ -323,13 +332,13 @@ export default function CourtsPage() {
                 }
               }}
               disabled={geocoding}
-              className="rounded-xl bg-teal px-4 py-2 text-sm font-semibold text-text-on-dark hover:bg-teal-dark disabled:opacity-50"
+              className="rounded-control bg-ink px-4 py-2 text-sm font-bold text-white hover:bg-black disabled:opacity-50"
             >
               {geocoding ? "..." : "Go"}
             </button>
           </div>
           {suggestions.length > 0 && (
-            <div className="absolute z-10 mt-1 w-full rounded-xl border border-surface-variant bg-surface shadow-lg">
+            <div className="absolute z-10 mt-1 w-full rounded-control border border-line-warm bg-white shadow-lg">
               {suggestions.map((s, i) => (
                 <button
                   key={i}
@@ -347,25 +356,48 @@ export default function CourtsPage() {
         </div>
       )}
 
+      {/* Get the app: the list has names and addresses; the app has the rest. */}
+      <GetAppCta className="mb-6" />
+
       {/* Court List */}
       {loading ? (
         <div className="flex justify-center py-20">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink border-t-transparent" />
         </div>
       ) : filtered.length === 0 ? (
-        <p className="py-20 text-center text-text-muted">No courts found.</p>
+        <p className="py-20 text-center text-text-secondary">No courts found.</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {filtered.map((court) => (
-            <CourtCard
-              key={court.id}
-              court={court}
-              userLocation={userLocation}
-            />
-          ))}
-        </div>
+        <>
+          {/* The nearest few, as a plain list. More only when asked for. */}
+          <h2 className="mb-1 text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-ink sm:text-[26px]">
+            {search.trim() ? `${filtered.length} ${filtered.length === 1 ? "court" : "courts"} found` : `Courts near ${locationLabel === "Your Location" ? "you" : locationLabel}`}
+          </h2>
+          <ul className="divide-y divide-line-warm border-b border-line-warm">
+            {filtered.slice(0, shown).map((court) => (
+              <li key={court.id}>
+                <CourtCard court={court} userLocation={userLocation} />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            {filtered.length > shown ? (
+              <button
+                type="button"
+                onClick={() => { shownCache = shown + PAGE; setShown(shown + PAGE); }}
+                className="h-12 rounded-control border border-line-warm bg-white px-6 text-[16px] font-bold text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
+              >
+                Show more courts
+              </button>
+            ) : <span />}
+            <Link href="/basketball-courts" onClick={saveScrollPosition} className="self-start rounded text-[16px] font-bold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal sm:self-auto">
+              Browse courts by city
+            </Link>
+          </div>
+        </>
       )}
     </main>
+    <Footer />
+    </div>
   );
 }
 
@@ -387,17 +419,17 @@ function CourtCard({
     <Link
       href={courtPath(court)}
       onClick={saveScrollPosition}
-      className="flex gap-4 rounded-2xl bg-surface p-3 shadow-sm transition-shadow hover:shadow-md"
+      className="group flex gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
     >
       {/* Info */}
       <div className="flex min-w-0 flex-1 flex-col justify-center">
-        <h2 className="truncate text-base font-bold">{court.name}</h2>
-        <p className="truncate text-sm text-teal">{court.address}</p>
+        <h3 className="truncate text-[17px] font-bold text-ink underline-offset-4 decoration-2 decoration-teal group-hover:underline">{court.name}</h3>
+        <p className="truncate text-sm text-text-secondary">{court.address}</p>
       </div>
 
       {/* Distance */}
       <div className="flex flex-shrink-0 items-center">
-        <span className="text-sm font-medium text-coral">
+        <span className="text-sm font-medium text-ink">
           {distance < 0.1
             ? `${Math.round(distance * 5280)} ft`
             : `${distance.toFixed(1)} mi`}

@@ -1,4 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
+import { MineLink } from "@/components/site/MineLink";
+import { SITE_TXT } from "@/lib/listings/config";
+
+// The one footer for every public page. Charcoal, with text light enough to
+// read (the old footer's 40% white failed contrast).
+
+const N = SITE_TXT.nav;
+const T = SITE_TXT.footer;
 
 const SOCIAL_LINKS = [
   {
@@ -17,50 +26,84 @@ const SOCIAL_LINKS = [
     path: "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z",
   },
   {
+    name: "YouTube",
+    href: "https://www.youtube.com/@goatssportsapp",
+    path: "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z",
+  },
+  {
     name: "LinkedIn",
     href: "https://www.linkedin.com/company/g-o-a-t-s-pickup-basketball-app",
     path: "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z",
   },
 ];
 
+const COLUMNS = [
+  {
+    title: T.players,
+    links: [
+      { href: "/courts", label: N.courts },
+      { href: "/basketball-courts", label: T.areas },
+    ],
+  },
+  {
+    title: T.business,
+    links: [
+      { href: "/list-a-court", label: T.list },
+      { href: "/advertise", label: T.advertise },
+    ],
+  },
+  {
+    title: T.legal,
+    links: [
+      { href: "/privacy", label: T.privacy },
+      { href: "/terms", label: T.terms },
+      { href: "/delete-account", label: T.deletion },
+    ],
+  },
+];
+
+const link =
+  "rounded text-[14px] text-white/75 sm:text-[15px] transition-colors duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal";
+
 export default function Footer() {
   return (
-    <footer className="border-t border-white/[0.05] bg-[#242424]">
-      <div className="mx-auto max-w-7xl px-6 py-12 sm:px-12">
-        <div className="flex flex-col items-center gap-6">
-          <span className="wordmark text-sm text-white/80">G.O.A.T.S</span>
-
-          {/* Links */}
-          <div className="flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm">
-            <Link href="/basketball-courts" className="text-white/40 transition-colors hover:text-white/70">
-              Basketball Courts
-            </Link>
-            <Link href="/privacy" className="text-white/40 transition-colors hover:text-white/70">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="text-white/40 transition-colors hover:text-white/70">
-              Terms of Service
-            </Link>
-            <Link href="/delete-account" className="text-white/40 transition-colors hover:text-white/70">
-              Account Deletion
+    <footer data-nav-dark className="border-t border-white/10 bg-surface-dark text-white">
+      <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 md:py-16">
+        <div className="grid grid-cols-[1fr_1.4fr] gap-x-6 gap-y-9 md:grid-cols-[1.3fr_1fr_1fr_1fr_1.2fr] md:gap-10">
+          <div className="col-span-2 md:col-span-1">
+            <Link href="/" aria-label="G.O.A.T.S home" className="inline-flex items-center gap-2 rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+              <Image src="/app-icon.png" alt="" width={64} height={64} className="h-8 w-8 rounded-[8px]" />
+              <span className="wordmark text-[20px] leading-none text-white">G.O.A.T.S</span>
             </Link>
           </div>
-
-          {/* Contact */}
-          <div className="text-center text-sm text-white/40">
-            <a href="mailto:office@goatssportsapp.com" className="transition-colors hover:text-teal">
-              office@goatssportsapp.com
-            </a>
-            <span className="mx-2">·</span>
-            <a href="tel:8459250433" className="transition-colors hover:text-teal">
-              (845) 925-0433
-            </a>
+          {COLUMNS.map((c) => (
+            <nav key={c.title} aria-label={c.title}>
+              <p className="text-[13px] font-bold text-white">{c.title}</p>
+              <ul className="mt-3 flex flex-col gap-2.5">
+                {c.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={`${link} whitespace-nowrap`}>{l.label}</Link>
+                  </li>
+                ))}
+                {/* My courts appears only for someone signed in. */}
+                {c.title === T.business && <MineLink as="li" className={`${link} whitespace-nowrap`} />}
+              </ul>
+            </nav>
+          ))}
+          <div className="col-span-2 md:col-span-1">
+            <p className="text-[13px] font-bold text-white">{T.contact}</p>
+            <ul className="mt-3 flex flex-col gap-2.5">
+              <li><a href="mailto:office@goatssportsapp.com" className={`${link} [overflow-wrap:anywhere]`}>office@goatssportsapp.com</a></li>
+              <li><a href="tel:8459250433" className={link}>(845) 925-0433</a></li>
+            </ul>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center gap-4 border-t border-white/[0.05] pt-6 sm:flex-row sm:justify-between">
-          <span className="text-xs text-white/20">&copy; 2026 Eclipsis... All rights reserved.</span>
-          <div className="flex items-center gap-5">
+        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-[13px] text-white/65">&copy; 2026 Eclipsis... All rights reserved.</span>
+          {/* -ml/-mr: each icon sits in a larger tap area, so pull the row out
+              by that padding and the icons line up with the page edge. */}
+          <div className="-ml-2.5 flex items-center gap-2 sm:-mr-2.5 sm:ml-0">
             {SOCIAL_LINKS.map(({ name, href, path }) => (
               <a
                 key={name}
@@ -68,7 +111,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={name}
-                className="text-white/40 transition-colors hover:text-white/70"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-white/75 transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-teal"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
                   <path d={path} />

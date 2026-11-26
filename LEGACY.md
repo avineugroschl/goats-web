@@ -53,7 +53,11 @@ Filled in as each piece is built.
 | Address lookup + map pin | `src/components/listing/AddressPicker.tsx` |
 | "Your court is live" page | `src/app/list/live/page.tsx` |
 | Sales pages | `src/app/list-a-court/`, `src/app/advertise/` |
-| Site nav for those pages, home page entry cards | `src/components/site/` |
+| Design guide | `DESIGN.md` |
+| Shared top bar, store badges, link styles, home hero | `src/components/site/` (`SiteNav.tsx`, `StoreBadges.tsx`, `styles.ts`, `CourtHero.tsx`) |
+| Real courts shown on public pages (photo, facts, captured activity) | `src/lib/site/courts.ts`, photos in `public/site/courts/` |
+| Public site copy (home, facility, advertising, nav, footer) | `SITE_TXT` in `src/lib/listings/config.ts` |
+| App capture crops used on the public pages | `public/site/app-court-*.jpg` (cut from `public/screenshot-court-detail-new.png`) |
 | Admin "Paid Listings" tab | `src/app/admin/PaidListingsTab.tsx` |
 | Local test mode | `npm run dev:local` + `local-listings.sh` in the app repo |
 
@@ -64,3 +68,5 @@ Filled in as each piece is built.
 - 2026-11-24: Paid listing walkthrough, sign-in, saved drafts and My courts built on branch `paid-listings` (local only). Payment, address lookup and sales pages not built yet.
 - 2026-11-24: Operator portal UNLINKED on the branch: home nav link and sitemap entry replaced by List a court / Advertise. The /operator pages still work by direct URL.
 - 2026-11-24: Payment (Stripe checkout through the server), live page, edit mode, My courts states, address lookup with map pin, sales pages, home entry cards and the admin Paid Listings tab built. Also fixed in shared code: `auth-context.tsx` kept `loading` false before the profile arrived, which bounced a direct visit to /admin.
+- 2026-11-25: Public site redesign on branch `paid-listings` (local only): one top bar and footer on every public page, new home page built on the 175th and Amsterdam capture, reworked /list-a-court and /advertise, walkthrough bottom bar now scrolls with the page and names what is still needed. `src/components/site/Doors.tsx` removed (replaced by two links on the home page).
+- 2026-11-25 (later): Second design pass. Home page rebuilt around `CourtHero` (real 175th and Amsterdam photo that settles into its court page), real courts in `src/lib/site/courts.ts`, goat icon beside the wordmark in `SiteNav`, single page colour (beige bands removed), Barlow Condensed for the home headline only, compact "N fields need attention" summary in the walkthrough. Design rules now live in `DESIGN.md`.

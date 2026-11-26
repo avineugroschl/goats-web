@@ -335,3 +335,39 @@ export async function getRegularsCount(courtId: string): Promise<number> {
     return 0;
   }
 }
+
+// Local test mode only (npm run dev:local). The fake Firebase has no courts,
+// and /api/courts borrows the live site's public list so the directory is
+// viewable; this lets a court page open one of those courts too. The public
+// list has exactly what the web court page shows (name, address, coordinates).
+export async function getLocalPreviewCourt(slugOrId: string): Promise<Court | null> {
+  if (process.env.NEXT_PUBLIC_EMULATORS !== "1") return null;
+  const res = await fetch("https://www.goatssportsapp.com/api/courts", { cache: "no-store" }).catch(() => null);
+  if (!res?.ok) return null;
+  const list = (await res.json()) as Court[];
+  return list.find((c) => c.slug === slugOrId || c.id === slugOrId) ?? null;
+}
+
+// Courts nearest to a point, for the "Courts nearby" list on a court page.
+// Uses the cached collection read (no extra Firestore cost per page).
+export async function getNearbyCourts(of: Pick<Court, "id" | "latitude" | "longitude">, count = 6): Promise<(Court & { miles: number })[]> {
+  let all = await getAppCourts();
+  if (all.length === 0 && process.env.NEXT_PUBLIC_EMULATORS === "1") {
+    // Local test mode: borrow the live site's public list (see above).
+    const res = await fetch("https://www.goatssportsapp.com/api/courts", { cache: "no-store" }).catch(() => null);
+    if (res?.ok) all = (await res.json()) as Court[];
+  }
+  if (!of.latitude || !of.longitude) return [];
+  const rad = Math.PI / 180;
+  const miles = (c: Court) => {
+    const dLat = (c.latitude - of.latitude) * rad;
+    const dLon = (c.longitude - of.longitude) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(of.latitude * rad) * Math.cos(c.latitude * rad) * Math.sin(dLon / 2) ** 2;
+    return 3958.8 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  };
+  return all
+    .filter((c) => c.id !== of.id && c.latitude && c.longitude)
+    .map((c) => ({ ...c, miles: miles(c) }))
+    .sort((a, b) => a.miles - b.miles)
+    .slice(0, count);
+}

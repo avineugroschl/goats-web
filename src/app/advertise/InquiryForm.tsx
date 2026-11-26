@@ -31,11 +31,11 @@ export function InquiryForm() {
   }
 
   if (state === "sent") {
-    return <p role="status" className="rounded-card border border-line bg-white p-6 text-[17px] font-medium text-ink">{T.sent}</p>;
+    return <p role="status" className="rounded-card border border-line-warm bg-white p-6 text-[17px] font-medium text-ink">{T.sent}</p>;
   }
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-card border border-line bg-white p-5 sm:p-6">
+    <form onSubmit={submit} noValidate className="rounded-card border border-line-warm bg-white p-5 sm:p-6">
       <Field label={T.name}>
         {(id) => <input id={id} className={inputClass} value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} />}
       </Field>

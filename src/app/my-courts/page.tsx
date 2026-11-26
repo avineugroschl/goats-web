@@ -6,10 +6,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { useAuth } from "@/lib/auth-context";
 import { PageLoading, SignIn } from "@/components/listing/SignIn";
+import { SiteNav } from "@/components/site/SiteNav";
 import { MAX_DRAFTS, STEPS, TXT } from "@/lib/listings/config";
 import { Draft, deleteDraft, listDrafts } from "@/lib/listings/drafts";
 import { Listing, listListings, listingState, openPortal, shortDate, startCheckout } from "@/lib/listings/status";
@@ -18,6 +17,11 @@ const T = TXT.my;
 const S = TXT.status;
 const link =
   "rounded text-[14px] font-bold text-ink underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark disabled:opacity-50";
+
+const resume =
+  "inline-flex h-11 min-w-[132px] items-center justify-center rounded-control bg-teal px-5 text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-teal-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.99]";
+const quietDelete =
+  "h-11 rounded px-2 text-[14px] font-medium text-text-secondary underline-offset-2 transition-colors duration-150 hover:text-coral-dark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark";
 
 // One line of status and the actions that go with it, from the listing's state.
 function describe(l: Listing): { text: string; tone: "ok" | "warn" | "off"; actions: ("edit" | "view" | "plan" | "keep" | "card" | "again")[] } {
@@ -75,13 +79,10 @@ export default function MyCourtsPage() {
   const tone = { ok: "text-teal-dark", warn: "text-coral-dark", off: "text-text-secondary" };
 
   return (
-    <div className="min-h-dvh bg-bg">
-      <header className="mx-auto flex max-w-[640px] items-center justify-between px-5 pt-4 sm:pt-8">
-        <Link href="/" className="wordmark text-[18px] text-ink">G.O.A.T.S</Link>
-        <button type="button" className={link} onClick={() => signOut(auth)}>{T.signOut}</button>
-      </header>
-      <main className="mx-auto max-w-[640px] px-5 pb-16 pt-8">
-        <h1 className="mb-6 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{T.title}</h1>
+    <div className="min-h-dvh bg-paper">
+      <SiteNav current="mine" />
+      <main className="mx-auto max-w-[640px] px-5 pb-16 pt-8 sm:pt-12">
+        <h1 className="mb-6 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[40px]">{T.title}</h1>
 
         {drafts.length === 0 && listings.length === 0 && <p className="mb-6 text-[16px] text-text-secondary">{T.empty}</p>}
 
@@ -90,7 +91,7 @@ export default function MyCourtsPage() {
             const d = describe(l);
             const portal = () => leaveFor(l.id, () => openPortal({}));
             return (
-              <li key={l.id} className="flex gap-4 rounded-card border border-line bg-white p-4">
+              <li key={l.id} className="flex gap-4 rounded-card border border-line-warm bg-white p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={l.photo.cardUrl} alt="" className="h-16 w-24 shrink-0 rounded-control object-cover" />
                 <div className="min-w-0 flex-1">
@@ -122,7 +123,7 @@ export default function MyCourtsPage() {
           })}
 
           {drafts.map((d) => (
-            <li key={d.id} className="flex gap-4 rounded-card border border-line bg-white p-4">
+            <li key={d.id} className="flex gap-4 rounded-card border border-line-warm bg-white p-4">
               {d.photo && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={d.photo.cardUrl} alt="" className="h-16 w-24 shrink-0 rounded-control object-cover" />
@@ -131,7 +132,7 @@ export default function MyCourtsPage() {
                 <p className="truncate text-[17px] font-bold text-ink">{d.form.name.trim() || T.untitled}</p>
                 <p className="mt-0.5 text-[14px] text-text-secondary">{T.draft(Math.min(d.step, STEPS.length - 1) + 1, STEPS.length)}</p>
                 {asking === d.id ? (
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2" role="group" aria-label={T.removeAsk}>
                     <span className="text-[14px] text-ink">{T.removeAsk}</span>
                     <button type="button" className={link} onClick={async () => { await deleteDraft(d.id); setAsking(null); refresh(user.uid); }}>
                       {T.removeYes}
@@ -139,9 +140,11 @@ export default function MyCourtsPage() {
                     <button type="button" className={link} onClick={() => setAsking(null)}>{T.removeNo}</button>
                   </div>
                 ) : (
-                  <div className="mt-3 flex gap-4">
-                    <Link className={link} href={`/list?d=${d.id}`}>{T.resume}</Link>
-                    <button type="button" className={link} onClick={() => setAsking(d.id)}>{T.remove}</button>
+                  // Continue is the action; Delete sits apart, at the far
+                  // edge and quiet, so it is never hit by mistake.
+                  <div className="mt-4 flex items-center justify-between gap-4">
+                    <Link className={resume} href={`/list?d=${d.id}`}>{T.resume}</Link>
+                    <button type="button" className={quietDelete} onClick={() => setAsking(d.id)}>{T.remove}</button>
                   </div>
                 )}
               </div>

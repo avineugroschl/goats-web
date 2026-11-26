@@ -1,3 +1,4 @@
+import { SiteNav } from "@/components/site/SiteNav";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 
@@ -8,12 +9,7 @@ export const metadata = {
 export default function DeleteAccount() {
   return (
     <main className="min-h-screen bg-surface-dark">
-      <nav className="flex items-center justify-between px-6 py-4 sm:px-12">
-        <Link href="/" className="flex items-center gap-3">
-          <img src="/app-icon.png" alt="G.O.A.T.S" className="h-10 w-10 rounded-xl" />
-          <span className="wordmark text-xl text-text-on-dark">G.O.A.T.S</span>
-        </Link>
-      </nav>
+      <SiteNav />
 
       <article className="mx-auto max-w-3xl px-6 py-12 sm:px-12">
         <h1 className="font-display mb-2 text-3xl font-extrabold text-white sm:text-4xl">Delete Your Account</h1>

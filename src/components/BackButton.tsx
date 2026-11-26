@@ -26,7 +26,7 @@ export default function BackButton({
           router.push(fallback);
         }
       }}
-      className={`inline-flex items-center gap-2 text-teal hover:text-teal-dark ${className}`}
+      className={`inline-flex items-center gap-2 text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal ${className}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

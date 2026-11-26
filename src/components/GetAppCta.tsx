@@ -37,7 +37,7 @@ export default function GetAppCta({ className }: { className?: string }) {
   return (
     <>
       <div
-        className={`flex flex-col gap-4 rounded-2xl bg-teal-light p-5 sm:flex-row sm:items-center ${className ?? ""}`}
+        className={`flex flex-col gap-4 rounded-card bg-surface-dark p-5 text-white sm:flex-row sm:items-center ${className ?? ""}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -46,16 +46,16 @@ export default function GetAppCta({ className }: { className?: string }) {
           className="h-12 w-12 flex-shrink-0 rounded-xl"
         />
         <div className="flex-1">
-          <p className="font-semibold text-teal-dark">
+          <p className="text-[17px] font-bold text-white">
             See who&apos;s playing and much more
           </p>
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-white/75">
             Download the app and never miss the action
           </p>
         </div>
         <button
           onClick={handleClick}
-          className="flex-shrink-0 rounded-full bg-coral px-6 py-3 text-center font-semibold text-text-on-dark transition-colors hover:bg-coral-dark"
+          className="flex-shrink-0 rounded-control bg-teal px-6 py-3 text-center font-bold text-ink transition-colors duration-150 hover:bg-teal-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           Get the G.O.A.T.S App
         </button>

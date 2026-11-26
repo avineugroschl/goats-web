@@ -1,3 +1,5 @@
+import { SiteNav } from "@/components/site/SiteNav";
+import Footer from "@/components/Footer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "@/components/BackButton";
@@ -43,29 +45,23 @@ export default async function BasketballCourtsIndex() {
   };
 
   return (
-    <main className="mx-auto min-h-screen max-w-3xl px-4 py-8">
+    <div className="bg-paper">
+    <SiteNav current="courts" />
+    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="mb-6 flex items-center gap-4">
-        <Link href="/" className="flex items-center gap-3 transition-opacity hover:opacity-80">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/app-icon.png" alt="G.O.A.T.S" className="h-8 w-8 rounded-lg" />
-          <span className="wordmark text-base">G.O.A.T.S</span>
-        </Link>
-      </div>
-
       {/* Back to the previous page + browse the full court list */}
       <div className="mb-6 flex items-center justify-between text-sm">
         <BackButton fallback="/courts" label="Back" />
-        <Link href="/courts" className="text-teal hover:text-teal-dark">
+        <Link href="/courts" className="text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal">
           Browse all courts &rarr;
         </Link>
       </div>
 
-      <h1 className="mb-2 text-3xl font-bold">Basketball Courts by City</h1>
+      <h1 className="mb-2 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[44px]">Basketball Courts by City</h1>
       <p className="mb-8 text-text-secondary">
         Find pickup basketball courts near you. Browse by city and borough,
         then get the full court info in the G.O.A.T.S app.
@@ -76,17 +72,19 @@ export default async function BasketballCourtsIndex() {
           <Link
             key={g.locationSlug}
             href={`/basketball-courts/${g.locationSlug}`}
-            className="flex items-center justify-between rounded-2xl bg-surface p-4 shadow-sm transition-shadow hover:shadow-md"
+            className="flex items-center justify-between rounded-card border border-line-warm bg-white p-4 transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
           >
             <span className="font-semibold">
               {g.city}, {g.state}
             </span>
-            <span className="text-sm text-text-muted">
+            <span className="text-sm text-text-secondary">
               {g.courts.length} court{g.courts.length !== 1 ? "s" : ""}
             </span>
           </Link>
         ))}
       </div>
     </main>
+    <Footer />
+    </div>
   );
 }

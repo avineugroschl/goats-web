@@ -1,3 +1,5 @@
+import { SiteNav } from "@/components/site/SiteNav";
+import Footer from "@/components/Footer";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -102,7 +104,9 @@ export default async function LocationHubPage({
   if (!g) notFound();
 
   return (
-    <main className="mx-auto min-h-screen max-w-3xl px-4 py-8">
+    <div className="bg-paper">
+    <SiteNav current="courts" />
+    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(g)) }}
@@ -112,8 +116,8 @@ export default async function LocationHubPage({
       <BackButton fallback="/basketball-courts" label="Back" className="mb-4 text-sm" />
 
       {/* Breadcrumb */}
-      <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-text-muted">
-        <Link href="/basketball-courts" className="text-teal hover:text-teal-dark">
+      <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+        <Link href="/basketball-courts" className="text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal">
           Search by Area
         </Link>
         <span>/</span>
@@ -122,7 +126,7 @@ export default async function LocationHubPage({
         </span>
       </nav>
 
-      <h1 className="mb-2 text-3xl font-bold">{headline(g)}</h1>
+      <h1 className="mb-2 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[44px]">{headline(g)}</h1>
       <p className="mb-6 text-text-secondary">
         {g.courts.length} pickup basketball court
         {g.courts.length !== 1 ? "s" : ""} in {g.city}, {g.stateName}. Get the
@@ -137,15 +141,17 @@ export default async function LocationHubPage({
           <Link
             key={court.id}
             href={courtPath(court)}
-            className="flex gap-4 rounded-2xl bg-surface p-3 shadow-sm transition-shadow hover:shadow-md"
+            className="flex gap-4 rounded-card border border-line-warm bg-white p-4 transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
           >
             <div className="flex min-w-0 flex-1 flex-col justify-center">
               <h2 className="truncate text-base font-bold">{court.name}</h2>
-              <p className="truncate text-sm text-teal">{court.address}</p>
+              <p className="truncate text-sm text-text-secondary">{court.address}</p>
             </div>
           </Link>
         ))}
       </div>
     </main>
+    <Footer />
+    </div>
   );
 }

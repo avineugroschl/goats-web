@@ -7,7 +7,6 @@
 export const LISTING_PRICE = {
   amount: 10,
   label: "$10 a month",
-  per: "per facility",
 } as const;
 
 // The "kind of place" tag. `id` is stored on the listing; `label` is shown.
@@ -45,6 +44,11 @@ export const MAX_DRAFTS = 3;
 export const TXT = {
   back: "Back",
   next: "Next",
+  // Shown above Back/Next while a step cannot continue yet.
+  needed: "Still needed:",
+  // Two or more fields: one compact summary that jumps to the first of them.
+  neededMany: (n: number) => `${n} fields need attention`,
+  neededLabels: { photo: "Photo", description: "Description" },
   signIn: {
     title: "Sign in to list your court",
     google: "Continue with Google",
@@ -56,7 +60,7 @@ export const TXT = {
     toSignIn: "Have an account? Sign in",
     forgot: "Forgot password?",
     resetSent: "Check your email for a reset link.",
-    errEmail: "Check the email",
+    errEmail: "Enter a valid email address",
     errPassword: "Use at least 6 characters",
     errWrong: "That email and password do not match.",
     errTaken: "That email already has an account. Sign in instead.",
@@ -146,7 +150,8 @@ export const TXT = {
     errThreePoint: "Pick the three-point line",
     errHours: "Add the hours",
     errPhone: "Add a phone number",
-    errBooking: "Check the link",
+    errPhoneFormat: "Enter a valid phone number",
+    errBooking: "Enter a valid link, starting with https://",
   },
   photo: {
     title: "Photo and description",
@@ -176,73 +181,152 @@ export const TXT = {
 
 export const DESCRIPTION_MAX = 400;
 
-// ── Sales pages and site nav. DRAFT copy, all in one place for review. ──────
+// ── Public site copy (home, facility page, advertising, nav, footer). ───────
+// DRAFT until Avi approves. Redesign of 2026-11-25: every string on the public
+// pages lives here so it can be reviewed in one place.
 export const SITE_TXT = {
-  nav: { courts: "Find courts", list: "List a court", advertise: "Advertise", app: "Get the app", mine: "My courts" },
-  doors: {
-    listTitle: "Run a gym or facility?",
-    listBody: "Put your court in the app, next to the courts players already use.",
-    listLink: "List a court",
-    adTitle: "Want to reach basketball players?",
-    adBody: "Tournaments, leagues, training, camps and brands.",
-    adLink: "Advertise",
+  nav: { courts: "Browse courts", list: "List a facility", advertise: "Advertise", app: "Get the app", signIn: "Sign in", signOut: "Sign out", account: "Account", mine: "My courts", menu: "Menu", close: "Close" },
+  store: {
+    appStoreAlt: "Download on the App Store",
+    playAlt: "Get it on Google Play",
+    qrTitle: "Get G.O.A.T.S on your phone",
+  },
+  home: {
+    // Avi's original headline and line, restored 2026-11-26: a quick punchline
+    // sold the product short.
+    h1: "Improve your pickup basketball experience.",
+    lead: "G.O.A.T.S is the pickup basketball app. We give you all the info you need to have a great run. No more guessing, show up and play.",
+    heroAlt: "A pickup game in full swing on an outdoor teal court under trees, the players blurred with motion",
+    // The cards are in src/lib/site/courts.ts.
+    // The positioning (Avi, 2026-11-26): the app fits the way people already
+    // play, and connects them. Shown as three icon points in their own section
+    // after the courts row. DRAFT.
+    pitchLabel: "Why players use G.O.A.T.S",
+    pitch: [
+      { title: "Skip the organizing", body: "Made for spontaneous players. Decide now, ball now." },
+      { title: "Connect with players", body: "Find the ballers in your community." },
+      { title: "Simple to use", body: "Nothing to learn. The app fits into your game." },
+    ],
+    courtsTitle: "Find your spot anywhere",
+    rowPrev: "Previous courts",
+    rowNext: "More courts",
+    // The app in use. The headline is Avi's from the original site. The three
+    // write-ups are his originals with the clipped fragments smoothed into
+    // full sentences (2026-11-26: not punchy, but not long either).
+    featuresTitle: "Everything you need before, during, and after the game.",
+    features: [
+      {
+        title: "Find courts",
+        body: "Browse basketball courts with details that matter and commentary from the court.",
+        shot: "/site/phones/list.jpg",
+        alt: "The G.O.A.T.S court list: courts with photos, addresses, baskets, indoor or outdoor, hours and distance",
+      },
+      {
+        title: "Live check-ins",
+        body: "See how many people are at each court right now, so you never show up to an empty gym.",
+        shot: "/site/phones/checkins.jpg",
+        alt: "A court page in the G.O.A.T.S app showing 2 people here and who they are",
+      },
+      {
+        title: "Rate players",
+        body: "Play with other players and unlock the ability to rate each other\u2019s skills across 9 categories.",
+        shot: "/site/phones/rate.jpg",
+        alt: "The rate a player screen in the G.O.A.T.S app with sliders for IQ, passing, defense, rebounding and more",
+      },
+    ],
+    // closeTitle is Avi's line from the original site, shown small under the
+    // badges at the bottom of the page.
+    closeTitle: "Download G.O.A.T.S, it\u2019s not a baaaahhh\u2019d decision.",
+    favTitle: "Get notified when players check in at your favorite courts",
+    iconAlt: "The G.O.A.T.S app icon",
+  },
+  // The web page for one court. The court's details stay in the app; this
+  // says what is there. DRAFT.
+  court: {
+    appTitle: "See this court in the G.O.A.T.S app",
+    appItems: [
+      "Who is checked in right now",
+      "Hours, lights and number of hoops",
+      "Photos of the court",
+      "Our review and comments from players",
+    ],
+    nearbyTitle: "Courts nearby",
+  },
+  footer: {
+    players: "Players",
+    business: "Business",
+    list: "List a facility \u00b7 $10/month",
+    advertise: "Advertise on G.O.A.T.S",
+    legal: "Legal",
+    areas: "Courts by area",
+    privacy: "Privacy Policy",
+    terms: "Terms of Service",
+    deletion: "Account Deletion",
+    contact: "Contact",
   },
   list: {
-    metaTitle: "List your court",
-    metaDescription: "Put your gym or basketball facility in the G.O.A.T.S app. $10 a month per facility, live as soon as you pay.",
-    h1: "Get your court in front of players.",
-    lead: "Your gym or facility in the G.O.A.T.S app, next to the courts players already use.",
+    metaTitle: "List your facility",
+    metaDescription: "Put your gym or training facility on G.O.A.T.S. $10 a month, live as soon as you pay.",
+    h1: "Get your gym found by pickup players",
+    lead: "List your gym or training facility on G.O.A.T.S, the app players use to find where to play.",
+    // What the $10 buys, stated plainly (the Yelp "What is a Business Page?"
+    // pattern). Every item is something the app really shows for a listing.
+    getTitle: "What you get for $10 a month",
+    getLead: "A listing is your facility\u2019s own page in the G.O.A.T.S app. Players find it in the court list and on the map, the same way they find every other court.",
+    gets: [
+      { title: "A spot in the list and on the map", body: "Players near you see your facility when they look for a place to play." },
+      { title: "Your photo", body: "The first thing players see, in the list and at the top of your page." },
+      { title: "Hours and phone", body: "So players know when you are open and how to reach you." },
+      { title: "A description in your words", body: "What it costs, how to book or get in, and what the court is like." },
+      { title: "A Book court button", body: "It sends players straight to your own booking page." },
+      { title: "Player check-ins", body: "Players check in when they come to play, so others can see your gym is active." },
+    ],
+    closeTitle: "List your facility today",
+    eligTitle: "Who pays, and who lists free",
+    eligPaid: "For gyms, training facilities and any court players book or pay to use.",
+    eligFree: "Regular pickup courts can be added to G.O.A.T.S for free through Add Court in the app.",
     priceNote: "Live as soon as you pay. Cancel any time.",
-    cta: "List your court",
-    photoAlt: "An indoor basketball court with a wood floor",
+    cta: "List your facility",
+    photoAlt: "An indoor basketball gym with a wood floor, red walls and a backboard at the far end",
     stepsTitle: "How it works",
     steps: [
       { title: "Tell us about the court", body: "Name, address, hoops, hours. A few minutes." },
       { title: "Add a photo and a description", body: "What it costs to play and how to get in." },
       { title: "Pay and you are live", body: "Your court is in the app right away." },
     ],
-    getTitle: "What players see",
-    gets: [
-      "Your court on the map and in the list, like every other court",
-      "Your photo, hours, phone and description",
-      "A Book court button that goes to your own booking page",
-      "Players checking in when they come to play",
-    ],
-    shotAlt: "A court page in the G.O.A.T.S app",
     faqTitle: "Questions",
     faq: [
-      { q: "Who is this for?", a: "Places players pay or sign up to use: rental gyms, training facilities, private gyms. Public pickup courts are free and are added through the app." },
+      { q: "Who is this for?", a: "Gyms, training facilities and any court players book or pay to use. Regular pickup courts are free and are added with Add Court in the app." },
       { q: "How fast does it go live?", a: "As soon as your payment goes through. We look at every new court afterwards." },
       { q: "Can I change it later?", a: "Yes. Edit the details or the photo any time from My courts." },
       { q: "Can I cancel?", a: "Any time, from My courts. Your court stays up until the end of the month you paid for." },
-      { q: "I have more than one location.", a: "List each one. It is $10 a month per facility." },
+      { q: "I have more than one location.", a: "List each one. It is $10 a month for each." },
     ],
-    closeTitle: "Ready when you are.",
   },
   ad: {
     metaTitle: "Advertise",
-    metaDescription: "Reach pickup basketball players on G.O.A.T.S. For tournaments, leagues, trainers, camps and brands.",
-    h1: "Reach basketball players.",
-    lead: "For tournaments, leagues, trainers, camps and brands.",
-    photoAlt: "A basketball on an outdoor court in the shadow of a hoop",
+    metaDescription: "Reach pickup basketball players on G.O.A.T.S with your tournament, league, paid run, training program, camp or product.",
+    h1: "Advertise to pickup basketball players",
+    lead: "Promote your tournament, league, paid run, training program, camp or product on G.O.A.T.S.",
+    whyTitle: "Reach players where they find their games",
+    whyBody: "Players open G.O.A.T.S to find a court and see who is playing. Tell us what you want to promote and where, and we will put together options for you.",
+    cta: "Ask about advertising",
+    photoAlt: "A basketball on a blue outdoor court beside the shadow of a hoop",
     whatTitle: "What you can promote",
     whats: [
-      { title: "An event", body: "A tournament, a league season, an open run." },
-      { title: "A service", body: "Training, camps, clinics." },
-      { title: "A product", body: "Gear and anything else players use." },
+      { title: "Tournaments, leagues and paid runs", body: "Fill your bracket, your season or your run with players who already play nearby." },
+      { title: "Trainers and camps", body: "Reach players who want to get better." },
+      { title: "Brands and products", body: "Put your gear in front of people who play." },
     ],
-    rule: "Every promotion is labelled, and none of it changes the order of the court list.",
     formTitle: "Tell us what you have in mind",
-    formLead: "We will reply by email with options and prices.",
     name: "Name",
     email: "Email",
     message: "What do you want to promote, and where?",
-    send: "Send",
+    send: "Send inquiry",
     sending: "Sending",
-    sent: "Sent. We will reply by email.",
-    errEmail: "Check the email",
+    sent: "Sent. We\u2019ll reply by email.",
+    errEmail: "Enter a valid email address",
     errMessage: "Tell us a little more",
     errSend: "That did not send. Try again.",
   },
 } as const;
-

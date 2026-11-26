@@ -39,6 +39,12 @@ export async function GET(req: Request) {
   }
   try {
     const courts = await getAppCourts();
+    // Local test mode only (npm run dev:local): the fake Firebase has no
+    // courts, so borrow the live site's public list to make the page viewable.
+    if (courts.length === 0 && process.env.NEXT_PUBLIC_EMULATORS === "1") {
+      const live = await fetch("https://www.goatssportsapp.com/api/courts", { cache: "no-store" }).catch(() => null);
+      if (live?.ok) return NextResponse.json(await live.json());
+    }
     return NextResponse.json(
       courts.map((c) => toDirectoryCourt(c as unknown as Record<string, unknown>))
     );

@@ -134,6 +134,9 @@ function looksLikeUrl(v: string) {
 // this step done": the dulled Next button, the field messages and the review
 // screen all read it. Everything the court record needs is required; only the
 // booking link is optional. The server repeats the same checks at checkout.
+// Messages that mean "filled in, but not valid" rather than "missing".
+export const FORMAT_PROBLEMS: ReadonlySet<string> = new Set([TXT.details.errPhoneFormat, TXT.details.errBooking]);
+
 export function stepProblems(step: StepId, f: ListingForm, hasPhoto: boolean): Record<string, string> {
   const p: Record<string, string> = {};
   if (step === "where") {
@@ -148,7 +151,9 @@ export function stepProblems(step: StepId, f: ListingForm, hasPhoto: boolean): R
     if (!f.condition) p.condition = TXT.details.errCondition;
     if (!f.threePointLine) p.threePointLine = TXT.details.errThreePoint;
     if (!f.hours.trim()) p.hours = TXT.details.errHours;
-    if (f.phone.replace(/\D/g, "").length < 10) p.phone = TXT.details.errPhone;
+    // Empty is "missing"; filled in but wrong gets its own instruction.
+    if (!f.phone.trim()) p.phone = TXT.details.errPhone;
+    else if (f.phone.replace(/\D/g, "").length < 10) p.phone = TXT.details.errPhoneFormat;
     if (f.bookingUrl.trim() && !looksLikeUrl(f.bookingUrl.trim())) p.bookingUrl = TXT.details.errBooking;
   } else if (step === "photo") {
     if (!hasPhoto) p.photo = TXT.photo.errPhoto;

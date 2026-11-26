@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { SiteNav } from "@/components/site/SiteNav";
 import { useAuth } from "@/lib/auth-context";
 import { PageLoading } from "@/components/listing/SignIn";
 import { TXT } from "@/lib/listings/config";
@@ -43,9 +44,9 @@ export default function LivePage() {
   if (loading) return <PageLoading />;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg sm:items-center sm:justify-center sm:py-10">
-      <div className="flex w-full flex-1 flex-col bg-white px-5 pb-8 pt-4 sm:max-w-[440px] sm:flex-none sm:rounded-card sm:border sm:border-line sm:px-8 sm:pt-6">
-        <Link href="/" className="wordmark text-[18px] text-ink">G.O.A.T.S</Link>
+    <div className="flex min-h-dvh flex-col bg-paper">
+      <SiteNav current="mine" />
+      <div className="flex w-full flex-1 flex-col bg-white px-5 pb-8 sm:mx-auto sm:my-12 sm:max-w-[440px] sm:flex-none sm:rounded-card sm:border sm:border-line-warm sm:px-8">
         {listing ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -58,7 +59,7 @@ export default function LivePage() {
           </>
         ) : (
           <div role="status">
-            <h1 className="mt-10 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{T.waitingTitle}</h1>
+            <h1 className="mt-8 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{T.waitingTitle}</h1>
             <p className="mt-2 text-[16px] text-text-secondary">{gaveUp ? T.slow : T.waiting}</p>
             {gaveUp && <Link className={`${quiet} mt-8`} href="/my-courts">{T.mine}</Link>}
           </div>

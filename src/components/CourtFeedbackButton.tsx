@@ -86,7 +86,7 @@ export default function CourtFeedbackButton({
       {/* Trigger */}
       <button
         onClick={() => setOpen(true)}
-        className="mb-4 w-full rounded-2xl border border-teal/20 bg-surface p-4 text-center text-sm font-medium text-teal shadow-sm transition-colors hover:bg-teal-light"
+        className="mb-4 w-full rounded-card border border-line-warm bg-white p-4 text-center text-[15px] font-bold text-ink transition-colors duration-150 hover:border-ink"
       >
         Tell us about the court
       </button>
@@ -103,7 +103,7 @@ export default function CourtFeedbackButton({
           >
             <button
               onClick={close}
-              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary"
+              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-black/5 hover:text-text-primary"
               aria-label="Close"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -126,7 +126,7 @@ export default function CourtFeedbackButton({
                 </p>
                 <button
                   onClick={close}
-                  className="mt-5 rounded-full bg-coral px-6 py-2.5 font-semibold text-text-on-dark transition-colors hover:bg-coral-dark"
+                  className="mt-5 rounded-control bg-teal px-6 py-2.5 font-bold text-ink transition-colors hover:bg-teal-dark"
                 >
                   Done
                 </button>
@@ -147,7 +147,7 @@ export default function CourtFeedbackButton({
                   rows={5}
                   placeholder="Share your thoughts here..."
                   autoFocus
-                  className="w-full resize-none rounded-xl border border-black/10 bg-surface p-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-teal"
+                  className="w-full resize-none rounded-xl border border-black/10 bg-surface p-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-secondary focus:border-teal"
                 />
                 <input
                   type="email"
@@ -155,7 +155,7 @@ export default function CourtFeedbackButton({
                   onChange={(e) => setEmail(e.target.value)}
                   maxLength={MAX_EMAIL}
                   placeholder="Email (optional)"
-                  className="mt-3 w-full rounded-xl border border-black/10 bg-surface p-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-teal"
+                  className="mt-3 w-full rounded-xl border border-black/10 bg-surface p-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-secondary focus:border-teal"
                 />
                 {error && <p className="mt-2 text-sm text-coral">{error}</p>}
                 <button

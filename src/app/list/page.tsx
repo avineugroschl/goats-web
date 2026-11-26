@@ -27,6 +27,7 @@ import {
 } from "@/lib/listings/config";
 import {
   EMPTY_FORM,
+  FORMAT_PROBLEMS,
   ListingForm,
   ListingPhoto,
   listDrafts,
@@ -47,6 +48,22 @@ const YES_NO = [
   { id: "no" as const, label: TXT.court.no },
 ];
 const REVIEW = STEPS.indexOf("review");
+// Field names for the "Still needed" line, keyed like stepProblems().
+const FIELD_NAMES: Record<string, string> = {
+  name: TXT.where.name,
+  address: TXT.where.address,
+  kind: TXT.court.kind,
+  setting: TXT.court.setting,
+  accessType: TXT.court.access,
+  hasLights: TXT.court.lights,
+  condition: TXT.details.condition,
+  threePointLine: TXT.details.threePoint,
+  hours: TXT.details.hours,
+  phone: TXT.details.phone,
+  bookingUrl: TXT.details.booking,
+  photo: TXT.neededLabels.photo,
+  description: TXT.neededLabels.description,
+};
 const SAVE_DELAY_MS = 800;
 
 export default function ListPage() {
@@ -110,6 +127,10 @@ export default function ListPage() {
   useEffect(() => {
     if (!user || !draftId || !dirty.current || editing) return;
     const t = setTimeout(() => {
+      // Pay saves the draft itself and clears the flag; without this check a
+      // timer already waiting would save again after the server had removed
+      // the draft, and it would reappear in My courts.
+      if (!dirty.current) return;
       dirty.current = false;
       saveDraft(user.uid, { id: draftId, form, photo, step }).catch(() => { dirty.current = true; });
     }, SAVE_DELAY_MS);
@@ -131,10 +152,43 @@ export default function ListPage() {
     setFromReview(viaReview);
     setStep(to);
   }
+  // Show each affected field's message and bring the first one into view.
+  function showProblems() {
+    setTried(true);
+    requestAnimationFrame(() => {
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const first = document.querySelector<HTMLElement>("[data-field-error]");
+      first?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+      first?.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+    });
+  }
   function next() {
-    if (!ok) return setTried(true);
+    if (!ok) return showProblems();
     go(fromReview ? REVIEW : Math.min(step + 1, REVIEW));
   }
+
+  // The line above Back/Next. One field: say exactly what it needs. Several:
+  // one compact count. Either way it is a button that jumps to the first
+  // affected field, where the specific message sits.
+  const keys = Object.keys(missing);
+  const noteText =
+    keys.length === 0
+      ? ""
+      : keys.length > 1
+        ? TXT.neededMany(keys.length)
+        : FORMAT_PROBLEMS.has(missing[keys[0]])
+          ? missing[keys[0]]
+          : `${TXT.needed} ${FIELD_NAMES[keys[0]] ?? keys[0]}`;
+  const note =
+    id !== "review" && noteText ? (
+      <button
+        type="button"
+        onClick={showProblems}
+        className={`rounded text-left underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark ${tried ? "text-coral-dark" : "text-text-secondary"}`}
+      >
+        {noteText}
+      </button>
+    ) : null;
 
   // Pay (new court) or Save changes (listed court). Both go through the server.
   async function finish() {
@@ -204,7 +258,7 @@ export default function ListPage() {
     );
 
   return (
-    <StepShell step={step + 1} total={STEPS.length} title={TXT[id].title} footer={footer}>
+    <StepShell step={step + 1} total={STEPS.length} title={TXT[id].title} footer={footer} note={note}>
       {id === "where" && (
         <div>
           <Field label={TXT.where.name} required error={err("name")}>
@@ -324,7 +378,7 @@ export default function ListPage() {
       )}
 
       {id === "review" && (
-        <div className="pb-6">
+        <div>
           <div className="overflow-hidden rounded-card border border-line">
             {photo && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -356,7 +410,7 @@ export default function ListPage() {
           {!editing && (
             <div className="mt-5 rounded-card bg-ink p-4 text-white">
               <p className="text-[20px] font-bold leading-tight">
-                {LISTING_PRICE.label} <span className="text-[14px] font-medium text-white/70">{LISTING_PRICE.per}</span>
+                {LISTING_PRICE.label}
               </p>
               <p className="mt-1 text-[14px] text-white/70">{TXT.review.liveNote}</p>
             </div>
