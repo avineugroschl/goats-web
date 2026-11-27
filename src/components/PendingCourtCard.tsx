@@ -43,7 +43,20 @@ type Review = {
   // immutable snapshot of what the pipeline proposed; 'backfill' = reconstructed after the fact
   predicted?: Record<string, unknown>;
   predictedSource?: string;
+  // photo-dossier pass (Oct 2026): what the model read off the court's photos + satellite,
+  // with confidence and the photo ids behind each value. Shown read-only beside the card.
+  dossier?: Record<string, { value: string; conf: number; evidence?: string[] }>;
+  photoDossier?: { predicted?: Record<string, unknown>; dossier?: Record<string, { value: string; conf: number; evidence?: string[] }>; tier?: string; flags?: string[]; cover?: DossierCover | null };
+  tier?: string;
+  flags?: string[];
+  pin?: { source?: string | null; moved_m?: number | null; conflict?: string | null };
+  cover?: DossierCover | null;
+  research?: Record<string, string>;
 };
+
+type DossierCover = { photo?: string; source?: string; date?: string; cleaned?: boolean; people?: boolean };
+
+const DOSSIER_ORDER = ["hoop_breakdown","hoop_count","full_courts","backboard","rim","net","lights","condition","surface","three_point_line","fence","shade","views","activity","history"];
 
 
 export type ReviewCourt = {
@@ -558,6 +571,57 @@ export default function PendingCourtCard({
           <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-dash-text">{rv.reviewFlag}</p>
         </div>
       )}
+
+      {/* Photo dossier: read-only. Values the photo pass read, with confidence and evidence.
+          Only values at conf >= 0.8 with two photos were written onto the card; the rest live
+          here so a judgement can be made without opening the review page. */}
+      {(() => {
+        const pd = rv?.dossier ? rv : rv?.photoDossier;
+        if (!pd?.dossier) return null;
+        const dz = pd.dossier as Record<string, { value: string; conf: number; evidence?: string[] }>;
+        const keys = DOSSIER_ORDER.filter((k) => dz[k]);
+        const cover = pd.cover as DossierCover | null | undefined;
+        const pin = (rv as Review).pin;
+        const flags = pd.flags ?? [];
+        return (
+          <div className="mb-4 rounded-xl border border-dash-border bg-dash-bg/60 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="font-display text-[11px] font-bold uppercase tracking-wider text-dash-text-muted">Photo dossier</div>
+              {pd.tier && <span className="rounded bg-dash-bg px-2 py-0.5 text-[10px] text-dash-text-muted">tier {pd.tier}</span>}
+              {cover?.photo && (
+                <span className="text-[10px] text-dash-text-muted">
+                  cover {cover.photo}{cover.date ? ` · ${cover.date}` : ""}{cover.cleaned ? " · people removed" : cover.people ? " · people in frame" : ""}
+                </span>
+              )}
+              {pin?.source && (
+                <span className={`text-[10px] ${pin.conflict ? "text-coral" : "text-dash-text-muted"}`}>
+                  pin: {pin.source}{pin.moved_m ? ` (moved ${pin.moved_m} m)` : ""}{pin.conflict ? ` · ${pin.conflict}` : ""}
+                </span>
+              )}
+            </div>
+            <table className="mt-2 w-full text-[11px]">
+              <tbody>
+                {keys.map((k) => {
+                  const f = dz[k]; const unknown = /unknown/i.test(f.value);
+                  return (
+                    <tr key={k} className="border-t border-dash-border/50 align-top">
+                      <td className="py-1 pr-2 text-dash-text-muted">{k.replace(/_/g, " ")}</td>
+                      <td className={`py-1 pr-2 ${unknown ? "text-dash-text-muted/60" : "text-dash-text"}`}>{f.value}</td>
+                      <td className={`py-1 pr-2 tabular-nums ${f.conf >= 0.8 ? "text-status-confirmed" : f.conf < 0.5 ? "text-coral" : "text-dash-text-muted"}`}>{f.conf.toFixed(2)}</td>
+                      <td className="py-1 text-dash-text-muted/70">{(f.evidence ?? []).slice(0, 3).join(", ")}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {flags.length > 0 && (
+              <ul className="mt-2 list-disc pl-4 text-[11px] text-dash-text">
+                {flags.slice(0, 6).map((x, i) => <li key={i}>{x}</li>)}
+              </ul>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Verdict progress + the bulk shortcut. Without a shortcut the honest-but-tedious
           path (thirteen taps on a card where nothing is wrong) gets abandoned, and an
