@@ -301,7 +301,7 @@ export const SITE_TXT = {
     stepsTitle: "How it works",
     steps: [
       { title: "Fill in the details", body: "Name, address, hoops, hours. A few minutes." },
-      { title: "Add a photo and a description", body: "What it costs to play and how to get in." },
+      { title: "Add a photo and a description", body: "Tell players about your gym." },
       { title: "Pay, and you’re live", body: "Your gym is in the app right away." },
     ],
     faqTitle: "FAQs",
