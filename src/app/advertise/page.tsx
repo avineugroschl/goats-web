@@ -49,14 +49,13 @@ export default function AdvertisePage() {
         <section data-reveal>
           <div className={`${wrap} py-14 lg:py-24`}>
             <h2 className="max-w-[16em] text-[30px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [text-wrap:balance] sm:text-[40px] lg:text-[48px] lg:leading-[1.05]">{T.whatTitle}</h2>
-            <IconPoints items={T.whats} icons={WHAT_ICONS} className="mt-10 md:grid-cols-3 md:gap-10 lg:mt-12" />
+            <IconPoints items={T.whats} icons={WHAT_ICONS} spread className="mt-10 md:grid-cols-3 md:gap-10 lg:mt-12" />
           </div>
         </section>
 
         <section id="inquiry" className="scroll-mt-20">
           <div className="mx-auto max-w-[680px] px-5 pb-16 pt-2 sm:px-8 lg:pb-24 lg:pt-0">
-            <h2 className={`${h2} sm:text-[36px]`}>{T.formTitle}</h2>
-            <p className="mb-6 mt-2 text-[17px] leading-[1.5] text-text-secondary [text-wrap:pretty]">{T.formLead}</p>
+            <h2 className={`${h2} mb-6 sm:text-[36px]`}>{T.formTitle}</h2>
             <InquiryForm />
             <p className="mt-8 text-[16px] text-text-secondary">
               {T.crossSellQ}{" "}

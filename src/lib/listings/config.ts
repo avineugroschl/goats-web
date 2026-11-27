@@ -324,10 +324,9 @@ export const SITE_TXT = {
     whats: [
       { title: "Tournaments, leagues and paid runs", body: "Fill your bracket, your season or your run with players who already play nearby." },
       { title: "Trainers and camps", body: "Reach players who want to get better." },
-      { title: "Brands and products", body: "Put your gear in front of people who play." },
+      { title: "Brands and products", body: "Put your gear, products and brand in front of people who play." },
     ],
     formTitle: "Tell us what you have in mind",
-    formLead: "We’ll put together options that fit what you’re promoting and where.",
     // Under the form, pointing facilities to the listing page (Nextdoor's ads
     // page ends the same way, on its free Business Page).
     crossSellQ: "Have a gym or training facility?",

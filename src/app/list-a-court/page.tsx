@@ -102,7 +102,7 @@ export default function ListACourtPage() {
         <section data-reveal>
           <div className={`${wrap} flex flex-col items-center py-16 text-center lg:py-24`}>
             <h2 className={`${h2} lg:text-[48px]`}>{T.closeTitle}</h2>
-            <p className="mt-3 text-[18px] text-text-secondary">{priceLine}</p>
+            <p className="mt-3 text-[18px] text-text-secondary [text-wrap:balance]">{priceLine}</p>
             <div className="mt-7 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
               <Link href="/list" className={`${primaryLink} h-14 px-8 text-[17px]`}>{T.cta}</Link>
               <MineLink className={`${textLink} text-[15px]`} />
