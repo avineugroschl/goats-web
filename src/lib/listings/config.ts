@@ -211,7 +211,7 @@ export const SITE_TXT = {
     pitch: [
       { title: "Skip the organizing", body: "Made for spontaneous players. Decide now, play now." },
       { title: "Connect with players", body: "Find the ballers in your community." },
-      { title: "Simple to use", body: "Nothing to learn. The app fits into your game." },
+      { title: "Jump right in", body: "Nothing to learn. The app fits into your game." },
     ],
     courtsTitle: "Find your spot anywhere",
     rowPrev: "Previous courts",
@@ -228,13 +228,13 @@ export const SITE_TXT = {
         alt: "The G.O.A.T.S court list: courts with photos, addresses, baskets, indoor or outdoor, hours and distance",
       },
       {
-        title: "Live check-ins",
-        body: "See how many people are at each court right now, so you never show up to an empty gym.",
+        title: "See who\u2019s playing",
+        body: "See who\u2019s at each court right now, so you know what you\u2019re getting into.",
         shot: "/site/phones/checkins.jpg",
         alt: "A court page in the G.O.A.T.S app showing 2 people here and who they are",
       },
       {
-        title: "Rate players",
+        title: "Rate and get rated",
         body: "Play with other players and unlock the ability to rate each other\u2019s skills across 9 categories.",
         shot: "/site/phones/rate.jpg",
         alt: "The rate a player screen in the G.O.A.T.S app with sliders for IQ, passing, defense, rebounding and more",
