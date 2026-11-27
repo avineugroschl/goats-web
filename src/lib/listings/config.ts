@@ -260,7 +260,7 @@ export const SITE_TXT = {
       "Court chat and comments from players",
       "Alerts when players check in",
       "Court photos",
-      "Hours, lights and hoops",
+      "Hours, lights, hoops...",
       "And much more",
     ],
     nearbyTitle: "Courts nearby",

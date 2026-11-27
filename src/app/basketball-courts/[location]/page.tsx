@@ -221,15 +221,16 @@ function AreaView({ area }: { area: AreaPage }) {
       <GetAppCta className="mb-8" />
 
       {groups.map((g) => (
-        // Town (or state) headings: clearly bigger than a court's name, with
-        // room above and a solid rule below, so each group reads as a group.
-        <section key={g.title} className="mb-12 sm:mb-14">
+        // Town (or state) headings: the same quiet heading as "Courts nearby"
+        // on a court page, no rule under it. Avi tried a bigger heading with a
+        // solid underline (2026-11-27) and chose consistency over emphasis.
+        <section key={g.title} className="mb-10 sm:mb-12">
           {g.title && (
-            <h2 className="border-b-2 border-ink pb-3 text-[24px] font-bold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[30px]">
+            <h2 className="text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-ink sm:text-[26px]">
               {area.by === "state" ? US_STATE_NAMES[g.title] ?? g.title : g.title}
             </h2>
           )}
-          <ul className={`divide-y divide-line-warm border-b border-line-warm ${g.title ? "" : "border-t"}`}>
+          <ul className={`divide-y divide-line-warm border-b border-line-warm ${g.title ? "mt-2" : "border-t"}`}>
             {g.courts.map((c) => (
               <li key={c.id}>
                 <Link href={courtPath(c)} className="group block py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">

@@ -3,6 +3,9 @@
 // Sign-in for business accounts (court owners, advertisers). Shown before the
 // walkthrough so nothing a person types is ever lost.
 //
+// Titles and the lines under them are centred (Avi, 2026-11-27); the email
+// label and field stay left, where a form label belongs.
+//
 // Two ways in, no passwords: Google, or a link sent to the email. Either one
 // proves the email is real, which is the point: every business account has a
 // working email for receipts and renewal notices. These accounts are separate
@@ -95,8 +98,8 @@ export function SignIn({ title = T.title, showPrice = true }: { title?: string; 
   if (!BUSINESS_READY) {
     return shell(
       <>
-        <h1 className="mt-8 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{title}</h1>
-        <p className="mt-3 text-[16px] text-text-secondary" role="status">{T.notReady}</p>
+        <h1 className="mt-8 text-center text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [text-wrap:balance]">{title}</h1>
+        <p className="mt-3 text-center text-[16px] text-text-secondary" role="status">{T.notReady}</p>
       </>
     );
   }
@@ -105,9 +108,9 @@ export function SignIn({ title = T.title, showPrice = true }: { title?: string; 
   if (sentTo) {
     return shell(
       <>
-        <h1 className="mt-8 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{T.sentTitle}</h1>
-        <p className="mt-3 text-[16px] leading-[1.5] text-text-secondary [overflow-wrap:anywhere]" role="status">{T.sentLead(sentTo)}</p>
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <h1 className="mt-8 text-center text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [text-wrap:balance]">{T.sentTitle}</h1>
+        <p className="mt-3 text-center text-[16px] leading-[1.5] text-text-secondary [overflow-wrap:anywhere]" role="status">{T.sentLead(sentTo)}</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           <button
             type="button"
             className={linkClass}
@@ -120,7 +123,7 @@ export function SignIn({ title = T.title, showPrice = true }: { title?: string; 
             {T.otherEmail}
           </button>
         </div>
-        <p className="mt-3 min-h-[20px] text-[14px]" aria-live="polite">
+        <p className="mt-3 min-h-[20px] text-center text-[14px]" aria-live="polite">
           {error ? <span className="text-coral-dark">{error}</span> : resent ? <span className="text-teal-dark">{T.resent}</span> : null}
         </p>
       </>
@@ -130,13 +133,13 @@ export function SignIn({ title = T.title, showPrice = true }: { title?: string; 
   const confirming = link === "needsEmail" || link === "wrongEmail";
   return shell(
     <>
-      <h1 className="mt-8 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{confirming ? T.confirmTitle : title}</h1>
+      <h1 className="mt-8 text-center text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [text-wrap:balance]">{confirming ? T.confirmTitle : title}</h1>
       {confirming ? (
-        <p className="mt-2 text-[15px] text-text-secondary">{T.confirmLead}</p>
+        <p className="mt-2 text-center text-[15px] text-text-secondary">{T.confirmLead}</p>
       ) : (
-        showPrice && <p className="mt-2 text-[15px] text-text-secondary">{LISTING_PRICE.label}</p>
+        showPrice && <p className="mt-2 text-center text-[15px] text-text-secondary">{LISTING_PRICE.label}</p>
       )}
-      {link === "failed" && <p className="mt-4 text-[14px] text-coral-dark" role="alert">{T.expired}</p>}
+      {link === "failed" && <p className="mt-4 text-center text-[14px] text-coral-dark" role="alert">{T.expired}</p>}
 
       {!confirming && (
         <>
