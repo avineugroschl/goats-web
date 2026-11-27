@@ -3,7 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: "Delete Account — G.O.A.T.S",
+  title: "Delete your account",
 };
 
 export default function DeleteAccount() {
@@ -12,13 +12,13 @@ export default function DeleteAccount() {
       <SiteNav />
 
       <article className="mx-auto max-w-3xl px-6 py-12 sm:px-12">
-        <h1 className="font-display mb-2 text-3xl font-extrabold text-white sm:text-4xl">Delete Your Account</h1>
+        <h1 className="font-display mb-2 text-3xl font-extrabold text-white sm:text-4xl">Delete your account</h1>
         <p className="mb-12 text-sm text-white/30">How to permanently delete your G.O.A.T.S account</p>
 
         <div className="space-y-8 text-sm leading-relaxed text-white/60">
           {/* Player account */}
           <div className="rounded-2xl border border-dash-border bg-dash-surface p-6">
-            <h2 className="font-display mb-4 text-lg font-bold text-white">Player Account (App)</h2>
+            <h2 className="font-display mb-4 text-lg font-bold text-white">Player account (app)</h2>
             <p className="mb-4">To delete your player account, open the G.O.A.T.S app and navigate to:</p>
             <div className="rounded-xl bg-dash-bg px-5 py-4">
               <p className="font-medium text-teal">
@@ -31,10 +31,28 @@ export default function DeleteAccount() {
             </p>
           </div>
 
-          {/* Operator account */}
+          {/* Business account: the one that owns paid court listings
+              (/list, /my-courts). There is no self-serve delete for it yet,
+              so deleting goes through email. DRAFT copy, Avi approves. */}
           <div className="rounded-2xl border border-dash-border bg-dash-surface p-6">
-            <h2 className="font-display mb-4 text-lg font-bold text-white">Operator Account (Dashboard)</h2>
-            <p className="mb-4">To delete your operator account, sign in to the operator dashboard and navigate to:</p>
+            <h2 className="font-display mb-4 text-lg font-bold text-white">Business account (court listings)</h2>
+            <p className="mb-4">
+              To stop listing a court, sign in to{" "}
+              <Link href="/my-courts" className="font-medium text-teal hover:underline">My courts</Link>,
+              choose Manage plan next to the court, and cancel. The court stays in the app until the
+              end of the month you paid for.
+            </p>
+            <p>
+              To delete your business account itself, email us and we&apos;ll delete it for you. Your
+              player account in the app is separate and isn&apos;t affected.
+            </p>
+          </div>
+
+          {/* Operator account: the OLD operator portal (LEGACY since
+              2026-11-24), kept here for operators who still use it. */}
+          <div className="rounded-2xl border border-dash-border bg-dash-surface p-6">
+            <h2 className="font-display mb-4 text-lg font-bold text-white">Operator account (old dashboard)</h2>
+            <p className="mb-4">If you signed up through the old operator dashboard, sign in there and go to:</p>
             <div className="rounded-xl bg-dash-bg px-5 py-4">
               <p className="font-medium text-teal">
                 Account &rarr; Delete Operator Account
@@ -49,9 +67,9 @@ export default function DeleteAccount() {
 
           {/* Contact */}
           <div className="rounded-2xl border border-teal/20 bg-teal/5 p-6">
-            <h2 className="font-display mb-2 text-lg font-bold text-white">Need Help?</h2>
+            <h2 className="font-display mb-2 text-lg font-bold text-white">Need help?</h2>
             <p>
-              If you&apos;re unable to delete your account through the app or dashboard, contact us and
+              If you&apos;re unable to delete your account through the app, My courts or the dashboard, contact us and
               we&apos;ll handle it for you:
             </p>
             <p className="mt-3">

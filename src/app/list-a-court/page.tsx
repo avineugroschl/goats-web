@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
-import { PhotoHero, heroH1, heroLead } from "@/components/site/PhotoHero";
+import { IconPoints } from "@/components/site/IconPoints";
+import { PhotoHero, heroH1 } from "@/components/site/PhotoHero";
 import { MineLink } from "@/components/site/MineLink";
 import { Reveal } from "@/components/site/Reveal";
 import { primaryLink, textLink } from "@/components/site/styles";
 import { LISTING_PRICE, SITE_TXT } from "@/lib/listings/config";
 
-// Facility listing page. Modelled on Airbnb's host page: what you get, who it
-// is for, the price and one button, then what the result looks like. The
-// walkthrough itself is /list. Eligibility sits above the first button on
-// purpose, so nobody with a free pickup court starts the paid flow.
+// Facility listing page. Modelled on Nextdoor's "Create your Business Page"
+// (2026-11-27): a short headline and one button over the photo, then a card
+// of icon items saying what a listing does, how it works, questions, and the
+// same button again. Hero wording is Avi's ("List your gym. Get more
+// players.", no subtext, button like the advertising page). The walkthrough
+// itself is /list. Eligibility sits under the card on purpose, so nobody with
+// a free pickup court starts the paid flow.
 
 const T = SITE_TXT.list;
 
@@ -22,24 +26,16 @@ export const metadata: Metadata = {
 
 const wrap = "mx-auto max-w-[1200px] px-5 sm:px-8";
 const h2 = "text-[30px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [text-wrap:balance] sm:text-[40px]";
+const priceLine = `${LISTING_PRICE.label}. ${T.priceNote}`;
 
-// Price, what happens, the button. The three always travel together.
-function Offer({ className = "" }: { className?: string }) {
-  return (
-    <div className={`flex flex-col gap-5 rounded-card border border-line-warm bg-white p-5 shadow-[0_10px_30px_-14px_rgba(26,26,26,0.35)] sm:flex-row sm:items-center sm:justify-between sm:p-6 ${className}`}>
-      <div>
-        <p className="text-[22px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[24px]">
-          {LISTING_PRICE.label}
-        </p>
-        <p className="mt-1 text-[16px] text-text-secondary">{T.priceNote}</p>
-      </div>
-      <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6">
-        <MineLink className={`${textLink} self-center text-[15px]`} />
-        <Link href="/list" className={`${primaryLink} sm:order-last`}>{T.cta}</Link>
-      </div>
-    </div>
-  );
-}
+// One line icon per item, in the order of T.gets: a map pin (found nearby),
+// a photo (what you offer), a calendar (bookings), players (check-ins).
+const GET_ICONS = [
+  <g key="pin"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></g>,
+  <g key="photo"><rect x="3.5" y="5" width="17" height="14" rx="2" /><circle cx="9" cy="10" r="1.7" /><path d="M20.5 16l-5-5-9 8" /></g>,
+  <g key="calendar"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></g>,
+  <g key="players"><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" /><circle cx="17" cy="9" r="2.4" /><path d="M16 14.6c2.4.2 4 1.5 4.6 4" /></g>,
+];
 
 export default function ListACourtPage() {
   return (
@@ -47,13 +43,17 @@ export default function ListACourtPage() {
       <main>
         <PhotoHero current="list" src="/site/gym-wide.jpg" alt={T.photoAlt} position="object-[50%_55%]" scrim="bg-black/50">
           <h1 className={heroH1}>{T.h1}</h1>
-          <p className={heroLead}>{T.lead}</p>
+          <Link href="/list" className={`${primaryLink} mt-7`}>{T.cta}</Link>
+          <p className="mt-3 text-[15px] text-white/85 [text-wrap:balance]">{priceLine}</p>
         </PhotoHero>
 
-        {/* The offer hangs off the hero's lower edge; who it is for sits
-            directly under it, before anything else. */}
+        {/* What a listing does, in a card hanging off the hero's lower edge.
+            Who it is for sits directly under it, before anything else. */}
         <section className={`${wrap} relative z-10 -mt-12 pb-14 lg:-mt-14 lg:pb-20`}>
-          <Offer className="mx-auto max-w-[880px]" />
+          <div className="mx-auto max-w-[880px] rounded-card border border-line-warm bg-white p-6 shadow-[0_10px_30px_-14px_rgba(26,26,26,0.35)] sm:p-8">
+            <h2 className="sr-only">{T.getTitle}</h2>
+            <IconPoints items={T.gets} icons={GET_ICONS} className="sm:grid-cols-2 sm:gap-x-10" />
+          </div>
           <div className="mx-auto mt-6 max-w-[880px] px-1 [text-wrap:pretty]">
             <h2 className="sr-only">{T.eligTitle}</h2>
             <p className="text-[16px] leading-[1.5] text-ink">{T.eligPaid}</p>
@@ -61,24 +61,7 @@ export default function ListACourtPage() {
           </div>
         </section>
 
-        {/* What the listing is and what is in it. */}
-        <section data-reveal>
-          <div className={`${wrap} py-14 lg:py-24`}>
-            <h2 className={`${h2} lg:text-[48px] lg:leading-[1.05]`}>{T.getTitle}</h2>
-            <p className="mt-4 max-w-[36em] text-[18px] leading-[1.5] text-text-secondary [text-wrap:pretty] sm:text-[20px]">{T.getLead}</p>
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-5">
-              {T.gets.map((g) => (
-                <li key={g.title} className="rounded-card border border-line-warm bg-white p-6">
-                  <h3 className="text-[19px] font-bold leading-[1.25] text-ink">{g.title}</h3>
-                  <p className="mt-1.5 text-[16px] leading-[1.5] text-text-secondary [text-wrap:pretty]">{g.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* How it works: a real sequence, so it is numbered. A dark band, so
-            it does not read as a repeat of the benefits above it. */}
+        {/* How it works: a real sequence, so it is numbered. */}
         <section data-nav-dark className="bg-surface-dark text-white">
           <div className={`${wrap} py-14 lg:py-20`}>
             <h2 className="text-[30px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[40px]">{T.stepsTitle}</h2>
@@ -114,14 +97,16 @@ export default function ListACourtPage() {
           </div>
         </section>
 
-        {/* Closing action: same offer, said once more, not the same card. */}
+        {/* Closing action: the same button as the hero. "My courts" sits
+            beside it for owners who are already signed in. */}
         <section data-reveal>
           <div className={`${wrap} flex flex-col items-center py-16 text-center lg:py-24`}>
             <h2 className={`${h2} lg:text-[48px]`}>{T.closeTitle}</h2>
-            <p className="mt-3 text-[18px] text-text-secondary">
-              {LISTING_PRICE.label}. {T.priceNote}
-            </p>
-            <Link href="/list" className={`${primaryLink} mt-7 h-14 px-8 text-[17px]`}>{T.cta}</Link>
+            <p className="mt-3 text-[18px] text-text-secondary">{priceLine}</p>
+            <div className="mt-7 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+              <Link href="/list" className={`${primaryLink} h-14 px-8 text-[17px]`}>{T.cta}</Link>
+              <MineLink className={`${textLink} text-[15px]`} />
+            </div>
           </div>
         </section>
       </main>

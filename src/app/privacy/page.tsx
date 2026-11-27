@@ -3,7 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: "Privacy Policy — G.O.A.T.S",
+  title: "Privacy Policy",
 };
 
 export default function PrivacyPolicy() {

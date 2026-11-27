@@ -44,7 +44,7 @@ export default function GetAppCta({ className }: { className?: string }) {
             See who&apos;s playing and much more
           </p>
           <p className="text-sm text-white/75">
-            Download the app and never miss the action
+            Get an alert when players check in at your favorite courts
           </p>
         </div>
         <button

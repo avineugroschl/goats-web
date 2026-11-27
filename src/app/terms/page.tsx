@@ -3,7 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: "Terms of Service — G.O.A.T.S",
+  title: "Terms of Service",
 };
 
 export default function TermsOfService() {

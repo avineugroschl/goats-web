@@ -19,6 +19,15 @@ host page, ClassPass's partner page and Yelp's ads page (looked at
 then three benefits, how it works, questions and one action. They do not tour
 what players see, show app screenshots, or pre-answer objections (no "we'll
 reply by email", no "promotions are labelled"): Avi found that defensive.
+Since 2026-11-27 both pages are modelled on **Nextdoor for Business** (Avi's
+pick): its "Create your Business Page" page for the facility page and its
+local ads page for advertising. Shared pieces: short headline, one button in
+the hero, `IconPoints` (icon, short title, one sentence) for what you get or
+what you can promote, plain facts, no stats or testimonials. Avi asked for it
+not to be salesy (no "when they're looking to play" lines). Facility hero is
+Avi's: "List your gym. Get more players.", no subtext, button, price line.
+The advertising page ends on a link to the facility page, as Nextdoor's ads
+page ends on its free Business Page. Copy context: `.claude/product-marketing.md`.
 
 ## Shared pieces (change these, not the pages)
 

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s | G.O.A.T.S - Pickup Basketball App",
   },
   description:
-    "G.O.A.T.S is the pickup basketball app that helps you find courts, see who's playing, and check in. Browse basketball courts, check real-time activity, and join the game.",
+    "Find pickup basketball courts near you and see who's checked in at them right now. Free on iPhone and Android.",
   keywords: [
     "GOATS",
     "GOATS app",
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
     siteName: "G.O.A.T.S - Pickup Basketball",
     title: "G.O.A.T.S - Find Pickup Basketball Courts Near You",
     description:
-      "Find basketball courts, see who's playing right now, and check in. The pickup basketball app.",
+      "Find pickup basketball courts near you and see who's checked in at them right now. Free on iPhone and Android.",
   },
   twitter: {
     card: "summary_large_image",
     title: "G.O.A.T.S - Find Pickup Basketball Courts Near You",
     description:
-      "Find basketball courts, see who's playing right now, and check in. The pickup basketball app.",
+      "Find pickup basketball courts near you and see who's checked in at them right now. Free on iPhone and Android.",
   },
   robots: {
     index: true,
@@ -90,7 +90,7 @@ const jsonLd = {
       applicationCategory: "SportsApplication",
       operatingSystem: "iOS, Android",
       description:
-        "Find pickup basketball courts near you, see who's playing in real time, check in, and rate other players. The ultimate pickup basketball app.",
+        "Find pickup basketball courts near you, see who's checked in right now, and rate the players you've played with. Free on iPhone and Android.",
       url: "https://www.goatssportsapp.com",
       publisher: { "@id": "https://www.goatssportsapp.com/#organization" },
       offers: {
