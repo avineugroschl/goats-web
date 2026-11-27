@@ -6,10 +6,12 @@ import Link from "next/link";
 import { Court } from "@/lib/types";
 import { courtPath } from "@/lib/slug";
 import { CourtMap } from "@/components/site/CourtMap";
+import BackButton from "@/components/BackButton";
 import { StoreBadges } from "@/components/site/StoreBadges";
 import { SITE_TXT } from "@/lib/listings/config";
 import CourtFeedbackButton from "@/components/CourtFeedbackButton";
-import { getCourtBySlug, getCourtByLegacyId, getLocalPreviewCourt, getNearbyCourts } from "@/lib/courts-data";
+import { getCourtBySlug, getCourtByLegacyId, getCourtsForAreas, getLocalPreviewCourt, getNearbyCourts } from "@/lib/courts-data";
+import { areaFor } from "@/lib/site/metros";
 
 const C = SITE_TXT.court;
 
@@ -85,7 +87,7 @@ export async function generateMetadata({
   };
 }
 
-function buildJsonLd(court: Court) {
+function buildJsonLd(court: Court, area: { slug: string; name: string } | null) {
   const canonical = `${SITE}${courtPath(court)}`;
   const hasGeo = court.latitude !== 0 && court.longitude !== 0;
 
@@ -114,30 +116,17 @@ function buildJsonLd(court: Court) {
     };
   }
 
-  // Add a breadcrumb (Basketball Courts › City › Court) when the court is
-  // geocoded, tying the page into its hub.
-  if (court.locationSlug && court.geoCity && court.geoState) {
+  // The breadcrumb search engines read (Basketball Courts › Area › Court).
+  // It points at the area pages, the ones /basketball-courts links to. There
+  // is no visible breadcrumb on the page: with Back above it and the court
+  // name below, it only added clutter (Avi, 2026-11-26).
+  if (area) {
     const breadcrumb = {
       "@type": "BreadcrumbList",
       itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Basketball Courts",
-          item: `${SITE}/basketball-courts`,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: `${court.geoCity}, ${court.geoState}`,
-          item: `${SITE}/basketball-courts/${court.locationSlug}`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: court.name,
-          item: canonical,
-        },
+        { "@type": "ListItem", position: 1, name: "Basketball Courts", item: `${SITE}/basketball-courts` },
+        { "@type": "ListItem", position: 2, name: area.name, item: `${SITE}/basketball-courts/${area.slug}` },
+        { "@type": "ListItem", position: 3, name: court.name, item: canonical },
       ],
     };
     return { "@context": "https://schema.org", "@graph": [place, breadcrumb] };
@@ -155,6 +144,7 @@ export default async function CourtDetailsPage({
   const court = await resolveCourt(slug);
   if (!court) notFound();
   const nearby = await getNearbyCourts(court);
+  const area = areaFor(court, await getCourtsForAreas());
 
   return (
     <div className="bg-paper">
@@ -163,35 +153,12 @@ export default async function CourtDetailsPage({
       {/* Structured data for search engines */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(court)) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(court, area)) }}
       />
 
-      {/* Back to the main court list */}
-      <Link
-        href="/courts"
-        className="mb-4 inline-flex items-center gap-2 text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-        Back to courts
-      </Link>
-
-      {/* Breadcrumb (geocoded courts only) */}
-      {court.locationSlug && court.geoCity && court.geoState && (
-        <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-text-secondary">
-          <Link href="/basketball-courts" className="text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal">
-            Search by Area
-          </Link>
-          <span>/</span>
-          <Link
-            href={`/basketball-courts/${court.locationSlug}`}
-            className="text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal"
-          >
-            {court.geoCity}, {court.geoState}
-          </Link>
-          <span>/</span>
-          <span className="truncate text-text-secondary">{court.name}</span>
-        </nav>
-      )}
+      {/* Back to where they came from: the court list, a city page or My
+          courts. Arriving from outside the site, it goes to the court list. */}
+      <BackButton fallback="/courts" label="Back" className="mb-6" />
 
       {/* Court Name & Address */}
       <div className="mb-6">
@@ -212,18 +179,13 @@ export default async function CourtDetailsPage({
         </div>
       </div>
 
-      {/* Where it is */}
-      {court.latitude !== 0 && court.longitude !== 0 && (
-        <div className="mb-6">
-          <CourtMap lat={court.latitude} lng={court.longitude} label={court.name} />
-        </div>
-      )}
-
       {/* What the app has for this court. The details themselves stay in the
           app; this says what is waiting there. */}
       <section data-nav-dark className="mb-8 rounded-card bg-surface-dark p-6 text-white sm:p-8">
         <h2 className="text-[24px] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[30px]">{C.appTitle}</h2>
-        <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+        {/* Fills down the first column, then the second (Avi's order), so
+            it reads 1-2-3 then 4-5-6. One column on a phone. */}
+        <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-3">
           {C.appItems.map((t) => (
             <li key={t} className="flex items-start gap-3 text-[16px] leading-[1.4] text-white/90 sm:text-[17px]">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-teal" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>
@@ -233,6 +195,25 @@ export default async function CourtDetailsPage({
         </ul>
         <StoreBadges onDark className="mt-7" />
       </section>
+
+      {/* Tell us about the court: about this court, so it sits right under the
+          app block, above the map and the other courts (Avi, 2026-11-26). */}
+      <div className="mb-4">
+        <CourtFeedbackButton
+          courtId={court.id}
+          courtName={court.name}
+          courtSlug={court.slug || court.id}
+        />
+      </div>
+
+      {/* Where it is. Below the app block and kept small: a satellite view
+          as the first big thing made the page read like a map scraper
+          (Avi, 2026-11-26). */}
+      {court.latitude !== 0 && court.longitude !== 0 && (
+        <div className="mb-8">
+          <CourtMap lat={court.latitude} lng={court.longitude} label={court.name} />
+        </div>
+      )}
 
       {/* Courts nearby */}
       {nearby.length > 0 && (
@@ -254,12 +235,6 @@ export default async function CourtDetailsPage({
         </section>
       )}
 
-      {/* Tell us about the court */}
-      <CourtFeedbackButton
-        courtId={court.id}
-        courtName={court.name}
-        courtSlug={court.slug || court.id}
-      />
     </main>
     <Footer />
     </div>

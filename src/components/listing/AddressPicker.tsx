@@ -1,13 +1,14 @@
 "use client";
 
 // Address field for the walkthrough: type, pick from the lookup, then nudge a
-// pin on a map. The lookup runs on the server (the Google key never reaches
-// the browser); the map is OpenStreetMap through Leaflet, which needs no key.
+// pin on a map. The lookup runs on the server (that Google key never reaches
+// the browser); the map is Google's satellite view, loaded through
+// lib/google-maps with the site's browser key.
 
 import { useEffect, useRef, useState } from "react";
-import "leaflet/dist/leaflet.css";
 import { TXT } from "@/lib/listings/config";
 import { NearbyCourt, resolveAddress, suggestAddress } from "@/lib/listings/status";
+import { loadGoogleMaps } from "@/lib/google-maps";
 import { Button, Field, inputClass } from "./ui";
 
 const T = TXT.where;
@@ -163,7 +164,7 @@ export function AddressPicker({ address, lat, lng, error, onChange }: Props) {
       {lat !== null && lng !== null ? (
         <PinMap lat={lat} lng={lng} onMove={(a, b) => onChange({ address, lat: a, lng: b })} />
       ) : (
-        <div className="flex h-44 items-center justify-center rounded-card border border-dashed border-line bg-bg text-[14px] text-text-secondary">
+        <div className="flex h-56 items-center justify-center rounded-card border border-dashed border-line bg-bg text-[14px] text-text-secondary">
           {busy ? T.searching : T.mapHint}
         </div>
       )}
@@ -178,32 +179,52 @@ function PinMap({ lat, lng, onMove }: { lat: number; lng: number; onMove: (lat: 
   const onMoveRef = useRef(onMove);
   onMoveRef.current = onMove;
 
+  // Set when Google's map cannot load (no key on this run, or offline). The
+  // address still has its coordinates from the lookup, so the step works.
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     let gone = false;
     (async () => {
-      const L = (await import("leaflet")).default;
-      if (gone || !box.current || live.current) return;
-      const map = L.map(box.current, { zoomControl: true, attributionControl: true }).setView([lat, lng], 18);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
-      const icon = L.divIcon({
-        className: "",
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
-        html: '<div style="width:28px;height:28px;border-radius:50%;background:#1A1A1A;border:4px solid #3ECFB2;box-shadow:0 2px 8px rgba(0,0,0,.35)"></div>',
-      });
-      const marker = L.marker([lat, lng], { draggable: true, icon, keyboard: true }).addTo(map);
-      marker.on("dragend", () => {
-        const p = marker.getLatLng();
-        onMoveRef.current(p.lat, p.lng);
-      });
-      live.current = { map, marker };
+      try {
+        const maps = await loadGoogleMaps();
+        const [{ Map }, { Marker }] = await Promise.all([maps.importLibrary("maps"), maps.importLibrary("marker")]);
+        if (gone || !box.current || live.current) return;
+        const at = { lat, lng };
+        const map = new Map(box.current, {
+          center: at,
+          zoom: 19,
+          mapTypeId: "hybrid", // satellite with street names, same look as the court page
+          tilt: 0,
+          disableDefaultUI: true,
+          zoomControl: true,
+          gestureHandling: "cooperative", // one finger scrolls the page, two move the map
+          clickableIcons: false,
+        });
+        const marker = new Marker({
+          map,
+          position: at,
+          draggable: true,
+          icon: { path: maps.SymbolPath.CIRCLE, scale: 10, fillColor: "#1A1A1A", fillOpacity: 1, strokeColor: "#3ECFB2", strokeWeight: 4 },
+        });
+        const moved = () => {
+          const p = marker.getPosition();
+          onMoveRef.current(p.lat(), p.lng());
+        };
+        marker.addListener("dragend", moved);
+        // A tap on the map puts the pin there: easier than a drag on a phone.
+        map.addListener("click", (e: { latLng: unknown }) => {
+          marker.setPosition(e.latLng);
+          moved();
+        });
+        live.current = { map, marker };
+      } catch {
+        if (!gone) setFailed(true);
+      }
     })();
     return () => {
       gone = true;
-      live.current?.map.remove();
+      live.current?.marker.setMap(null);
       live.current = null;
     };
     // Built once; later coordinate changes are applied by the effect below.
@@ -215,16 +236,18 @@ function PinMap({ lat, lng, onMove }: { lat: number; lng: number; onMove: (lat: 
   useEffect(() => {
     const l = live.current;
     if (!l) return;
-    const p = l.marker.getLatLng();
-    if (Math.abs(p.lat - lat) > 1e-7 || Math.abs(p.lng - lng) > 1e-7) {
-      l.marker.setLatLng([lat, lng]);
-      l.map.setView([lat, lng], 18);
+    const p = l.marker.getPosition();
+    if (Math.abs(p.lat() - lat) > 1e-7 || Math.abs(p.lng() - lng) > 1e-7) {
+      l.marker.setPosition({ lat, lng });
+      l.map.setCenter({ lat, lng });
+      l.map.setZoom(19);
     }
   }, [lat, lng]);
 
+  if (failed) return null;
   return (
     <div>
-      <div ref={box} className="h-44 overflow-hidden rounded-card border border-line" />
+      <div ref={box} className="h-56 overflow-hidden rounded-card border border-line" />
       <p className="mt-1.5 text-[13px] text-text-secondary">{T.mapHint}</p>
     </div>
   );

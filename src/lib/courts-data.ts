@@ -12,6 +12,7 @@ import { unstable_cache } from "next/cache";
 import { db } from "./firebase";
 import { getAdminDb } from "./firebase-admin";
 import { Court } from "./types";
+import { slugify } from "./slug";
 
 // ---------------------------------------------------------------------------
 // COST NOTE (2026-09-28). Every collection-wide read below costs one Firestore
@@ -266,7 +267,11 @@ export async function getLocationGroups(
 ): Promise<LocationGroup[]> {
   // The sitemap already holds the full list — accept it rather than reading
   // the whole collection a second time in the same request.
-  const courts = preloaded ?? (await getAllCourtsForStatic());
+  let courts = preloaded ?? (await getAllCourtsForStatic());
+  // Local test mode: nothing here has a city, so use the borrowed live list.
+  if (process.env.NEXT_PUBLIC_EMULATORS === "1" && !courts.some((c) => c.locationSlug)) {
+    courts = await localPreviewCourts();
+  }
   const map = new Map<string, LocationGroup>();
   for (const c of courts) {
     if (!c.locationSlug || !c.geoCity || !c.geoState) continue;
@@ -289,6 +294,15 @@ export async function getLocationGroups(
     (a, b) => b.courts.length - a.courts.length || a.city.localeCompare(b.city)
   );
   return groups;
+}
+
+// Every public court, for the browse-by-area pages (lib/site/metros groups
+// them). One cached collection read, same as the sitemap. In local test mode
+// the borrowed live list is added so the pages have something to show.
+export async function getCourtsForAreas(): Promise<Court[]> {
+  const courts = await getAllCourtsForStatic();
+  if (process.env.NEXT_PUBLIC_EMULATORS === "1") return [...courts, ...(await localPreviewCourts())];
+  return courts;
 }
 
 export async function getLocationBySlug(
@@ -336,15 +350,28 @@ export async function getRegularsCount(courtId: string): Promise<number> {
   }
 }
 
-// Local test mode only (npm run dev:local). The fake Firebase has no courts,
-// and /api/courts borrows the live site's public list so the directory is
-// viewable; this lets a court page open one of those courts too. The public
-// list has exactly what the web court page shows (name, address, coordinates).
-export async function getLocalPreviewCourt(slugOrId: string): Promise<Court | null> {
-  if (process.env.NEXT_PUBLIC_EMULATORS !== "1") return null;
+// Local test mode only (npm run dev:local). The fake Firebase has no public
+// courts, so the pages borrow the live site's public list (name, address,
+// coordinates: exactly what the web shows). That list carries no city fields,
+// so the city pages get theirs from the end of each address
+// ("..., San Antonio, TX 78201"). Never runs on the real site.
+async function localPreviewCourts(): Promise<Court[]> {
+  if (process.env.NEXT_PUBLIC_EMULATORS !== "1") return [];
   const res = await fetch("https://www.goatssportsapp.com/api/courts", { cache: "no-store" }).catch(() => null);
-  if (!res?.ok) return null;
+  if (!res?.ok) return [];
   const list = (await res.json()) as Court[];
+  return list.map((c) => {
+    const parts = String(c.address ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (/^(usa|united states)$/i.test(parts[parts.length - 1] ?? "")) parts.pop();
+    const state = /^([A-Z]{2})\b/.exec(parts[parts.length - 1] ?? "")?.[1];
+    const city = parts[parts.length - 2];
+    if (!state || !city || parts.length < 3) return c;
+    return { ...c, geoCity: city, geoState: state, geoStateName: state, locationSlug: slugify(`${city} ${state}`) };
+  });
+}
+
+export async function getLocalPreviewCourt(slugOrId: string): Promise<Court | null> {
+  const list = await localPreviewCourts();
   return list.find((c) => c.slug === slugOrId || c.id === slugOrId) ?? null;
 }
 
@@ -352,10 +379,8 @@ export async function getLocalPreviewCourt(slugOrId: string): Promise<Court | nu
 // Uses the cached collection read (no extra Firestore cost per page).
 export async function getNearbyCourts(of: Pick<Court, "id" | "latitude" | "longitude">, count = 6): Promise<(Court & { miles: number })[]> {
   let all = await getAppCourts();
-  if (all.length === 0 && process.env.NEXT_PUBLIC_EMULATORS === "1") {
-    // Local test mode: borrow the live site's public list (see above).
-    const res = await fetch("https://www.goatssportsapp.com/api/courts", { cache: "no-store" }).catch(() => null);
-    if (res?.ok) all = (await res.json()) as Court[];
+  if (process.env.NEXT_PUBLIC_EMULATORS === "1") {
+    all = [...all, ...(await localPreviewCourts())]; // local test mode, see above
   }
   if (!of.latitude || !of.longitude) return [];
   const rad = Math.PI / 180;

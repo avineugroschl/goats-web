@@ -86,10 +86,10 @@ body {
   font-synthesis: none;
 }
 
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
-}
+/* No site-wide smooth scrolling. With it on, the browser animated its own
+   "put me back where I was" scroll after Back, so the page visibly slid down
+   and could stop short of the right place (found 2026-11-27). Anything that
+   should glide asks for it itself (scrollIntoView with behavior: "smooth"). */
 
 /* Custom scrollbar for dashboard */
 .dash-scroll::-webkit-scrollbar {

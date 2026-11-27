@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { getAllCourtsForStatic, getLocationGroups } from "@/lib/courts-data";
 import { courtPath } from "@/lib/slug";
+import { OTHER_SLUG, groupByArea } from "@/lib/site/metros";
 
 const SITE = "https://www.goatssportsapp.com";
 
@@ -27,6 +28,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  // The big-area pages that /basketball-courts links to (same court list).
+  const grouped = groupByArea(courts);
+  const areaEntries: MetadataRoute.Sitemap = [
+    ...grouped.areas.map((g) => g.area.slug),
+    ...(grouped.other.length ? [OTHER_SLUG] : []),
+  ].map((slug) => ({ url: `${SITE}/basketball-courts/${slug}`, changeFrequency: "weekly", priority: 0.8 }));
+
   return [
     {
       url: SITE,
@@ -46,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // The old /operator portal is legacy and unlinked (see LEGACY.md).
     { url: `${SITE}/list-a-court`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/advertise`, changeFrequency: "monthly", priority: 0.7 },
+    ...areaEntries,
     ...hubEntries,
     ...courtEntries,
   ];

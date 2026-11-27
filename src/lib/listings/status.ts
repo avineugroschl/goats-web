@@ -5,7 +5,9 @@
 
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
-import { db, functions } from "@/lib/firebase";
+// Two connections (see lib/firebase.ts): owners are business accounts, the
+// admin page is a player-pool admin. Each call below uses the right one.
+import { bizDb, bizFunctions, db, functions } from "@/lib/firebase";
 import { ListingForm, ListingPhoto } from "./drafts";
 
 export type Listing = {
@@ -34,12 +36,12 @@ function fromDoc(id: string, d: Record<string, unknown>): Listing {
 }
 
 export async function loadListing(id: string): Promise<Listing | null> {
-  const snap = await getDoc(doc(db, COL, id));
+  const snap = await getDoc(doc(bizDb, COL, id));
   return snap.exists() ? fromDoc(snap.id, snap.data()) : null;
 }
 
 export async function listListings(uid: string): Promise<Listing[]> {
-  const snap = await getDocs(query(collection(db, COL), where("ownerId", "==", uid)));
+  const snap = await getDocs(query(collection(bizDb, COL), where("ownerId", "==", uid)));
   return snap.docs.map((d) => fromDoc(d.id, d.data())).sort((a, b) => a.form.name.localeCompare(b.form.name));
 }
 
@@ -80,13 +82,14 @@ export const shortDate = (d: Date) => d.toLocaleDateString("en-US", { month: "sh
 type Suggestion = { placeId: string; text: string };
 export type NearbyCourt = { id: string; name: string; meters: number };
 
-const call = <I, O>(name: string) => async (input: I): Promise<O> =>
-  (await httpsCallable<I, O>(functions, name)(input)).data;
+// Owner actions run as the business account; admin and public ones do not.
+const call = <I, O>(name: string, as: "owner" | "player" = "owner") => async (input: I): Promise<O> =>
+  (await httpsCallable<I, O>(as === "owner" ? bizFunctions : functions, name)(input)).data;
 
 export const suggestAddress = call<{ input: string; token: string }, { suggestions: Suggestion[] }>("listingAddressSuggest");
 export const resolveAddress = call<{ placeId: string; token: string }, { address: string; lat: number; lng: number; nearby: NearbyCourt[] }>("listingAddressResolve");
 export const startCheckout = call<{ listingId: string }, { url: string }>("listingCheckout");
 export const openPortal = call<Record<string, never>, { url: string }>("listingPortal");
 export const updateListing = call<{ listingId: string; form: ListingForm; photo: ListingPhoto }, { ok: boolean }>("listingUpdate");
-export const adminListingAction = call<{ listingId: string; action: "remove" | "free" | "verify" | "unverify" }, { ok: boolean; refunded?: boolean; refundByHand?: boolean }>("listingAdmin");
-export const sendAdInquiry = call<{ name: string; email: string; message: string }, { ok: boolean }>("advertiseInquiry");
+export const adminListingAction = call<{ listingId: string; action: "remove" | "free" | "verify" | "unverify" }, { ok: boolean; refunded?: boolean; refundByHand?: boolean }>("listingAdmin", "player");
+export const sendAdInquiry = call<{ name: string; email: string; message: string }, { ok: boolean }>("advertiseInquiry", "player");

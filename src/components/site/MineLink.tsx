@@ -1,14 +1,14 @@
 "use client";
 
-// "My courts", shown only to someone signed in to a listing account. Signed
+// "My courts", shown only to someone signed in to a business account. Signed
 // out, the way in is the account icon in the top bar.
 
 import Link from "next/link";
-import { useAuth } from "@/lib/auth-context";
+import { useBusinessAuth } from "@/lib/business-auth";
 import { SITE_TXT } from "@/lib/listings/config";
 
 export function MineLink({ className = "", as: Tag = "span" }: { className?: string; as?: "span" | "li" }) {
-  const { user } = useAuth();
+  const { user } = useBusinessAuth();
   if (!user || user.isAnonymous) return null;
   return (
     <Tag>

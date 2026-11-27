@@ -7,10 +7,14 @@ import BackButton from "@/components/BackButton";
 import GetAppCta from "@/components/GetAppCta";
 import { courtPath } from "@/lib/slug";
 import {
+  getCourtsForAreas,
   getLocationGroups,
   getLocationBySlug,
   type LocationGroup,
 } from "@/lib/courts-data";
+import { Court } from "@/lib/types";
+import { US_STATE_NAMES } from "@/lib/us-states";
+import { AREAS, AREA_TXT, OTHER_SLUG, groupByArea, sections } from "@/lib/site/metros";
 
 const SITE = "https://www.goatssportsapp.com";
 
@@ -20,6 +24,21 @@ export const dynamicParams = true;
 export async function generateStaticParams() {
   const groups = await getLocationGroups();
   return groups.map((g) => ({ location: g.locationSlug }));
+}
+
+// This route serves three kinds of page: a big area ("new-york-city"), the
+// "other areas" page, and a single town ("manhattan-ny"). Town addresses
+// always end in a state, area addresses never do, so they cannot collide.
+// The area pages are what /basketball-courts links to; town pages stay up for
+// the links that already point at them.
+type AreaPage = { slug: string; title: string; courts: Court[]; by: "city" | "state" };
+
+async function getAreaPage(slug: string): Promise<AreaPage | null> {
+  if (slug !== OTHER_SLUG && !AREAS.some((a) => a.slug === slug)) return null;
+  const { areas, other } = groupByArea(await getCourtsForAreas());
+  if (slug === OTHER_SLUG) return other.length ? { slug, title: AREA_TXT.otherTitle, courts: other, by: "state" } : null;
+  const g = areas.find((x) => x.area.slug === slug);
+  return g ? { slug, title: AREA_TXT.areaTitle(g.area.name), courts: g.courts, by: "city" } : null;
 }
 
 function headline(g: LocationGroup): string {
@@ -32,6 +51,17 @@ export async function generateMetadata({
   params: Promise<{ location: string }>;
 }): Promise<Metadata> {
   const { location } = await params;
+  const area = await getAreaPage(location);
+  if (area) {
+    const canonical = `${SITE}/basketball-courts/${area.slug}`;
+    const description = AREA_TXT.areaLead(area.courts.length);
+    return {
+      title: { absolute: `${area.title} | G.O.A.T.S` },
+      description,
+      alternates: { canonical },
+      openGraph: { title: area.title, description, url: canonical, type: "website" },
+    };
+  }
   const g = await getLocationBySlug(location);
   if (!g) return { title: "Basketball Courts" };
 
@@ -100,6 +130,8 @@ export default async function LocationHubPage({
   params: Promise<{ location: string }>;
 }) {
   const { location } = await params;
+  const area = await getAreaPage(location);
+  if (area) return <AreaView area={area} />;
   const g = await getLocationBySlug(location);
   if (!g) notFound();
 
@@ -150,6 +182,65 @@ export default async function LocationHubPage({
           </Link>
         ))}
       </div>
+    </main>
+    <Footer />
+    </div>
+  );
+}
+
+// A big area (courts under town headings) or "Other areas" (under states).
+function AreaView({ area }: { area: AreaPage }) {
+  const canonical = `${SITE}/basketball-courts/${area.slug}`;
+  const groups = sections(area.courts, area.by);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": canonical,
+    url: canonical,
+    name: area.title,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: area.courts.length,
+      itemListElement: area.courts.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, url: `${SITE}${courtPath(c)}` })),
+    },
+  };
+  return (
+    <div className="bg-paper">
+    <SiteNav current="courts" />
+    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <BackButton fallback="/basketball-courts" label="Back" className="mb-6 text-sm" />
+
+      <h1 className="mb-2 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[44px]">{area.title}</h1>
+      {/* Just the count: the app card below already says the rest. No photo
+          here: a banner of the area's tile photo was tried 2026-11-27 and Avi
+          hated it. */}
+      <p className="mb-6 text-text-secondary">{AREA_TXT.count(area.courts.length)}</p>
+
+      <GetAppCta className="mb-8" />
+
+      {groups.map((g) => (
+        // Town (or state) headings: clearly bigger than a court's name, with
+        // room above and a solid rule below, so each group reads as a group.
+        <section key={g.title} className="mb-12 sm:mb-14">
+          {g.title && (
+            <h2 className="border-b-2 border-ink pb-3 text-[24px] font-bold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[30px]">
+              {area.by === "state" ? US_STATE_NAMES[g.title] ?? g.title : g.title}
+            </h2>
+          )}
+          <ul className={`divide-y divide-line-warm border-b border-line-warm ${g.title ? "" : "border-t"}`}>
+            {g.courts.map((c) => (
+              <li key={c.id}>
+                <Link href={courtPath(c)} className="group block py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">
+                  <span className="block truncate text-[17px] font-bold text-ink underline-offset-4 decoration-2 decoration-teal group-hover:underline">{c.name}</span>
+                  <span className="block truncate text-sm text-text-secondary">{c.address}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </main>
     <Footer />
     </div>

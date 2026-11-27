@@ -47,10 +47,13 @@ Filled in as each piece is built.
 | Draft type, save/load, photo upload, "is this step done" | `src/lib/listings/drafts.ts` |
 | Button, Field, chips, counter, step frame | `src/components/listing/ui.tsx` |
 | Sign-in screen | `src/components/listing/SignIn.tsx` |
+| Business accounts (owners, advertisers): a separate pool of users from the app's players, signed in with Google or an emailed link, no passwords (2026-11-27) | `bizAuth` / `bizDb` / `bizStorage` / `bizFunctions` in `src/lib/firebase.ts`, `src/lib/business-auth.tsx` |
 | Walkthrough | `src/app/list/page.tsx` |
 | My courts | `src/app/my-courts/page.tsx` |
 | Listing status (read side), all server calls | `src/lib/listings/status.ts` |
 | Address lookup + map pin | `src/components/listing/AddressPicker.tsx` |
+| Google Maps loader + address search (browser key `NEXT_PUBLIC_GOOGLE_MAPS_KEY`; replaced OpenStreetMap/Leaflet 2026-11-26) | `src/lib/google-maps.ts`, court page embed in `src/components/site/CourtMap.tsx` |
+| Rough visitor city for the /courts starting sort (from Vercel's IP headers) | `src/app/api/geo/route.ts` |
 | "Your court is live" page | `src/app/list/live/page.tsx` |
 | Sales pages | `src/app/list-a-court/`, `src/app/advertise/` |
 | Design guide | `DESIGN.md` |

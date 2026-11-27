@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SiteNav } from "@/components/site/SiteNav";
-import { useAuth } from "@/lib/auth-context";
+import { useBusinessAuth } from "@/lib/business-auth";
 import { PageLoading } from "@/components/listing/SignIn";
 import { TXT } from "@/lib/listings/config";
 import { Listing, loadListing } from "@/lib/listings/status";
@@ -19,7 +19,7 @@ const quiet =
   "inline-flex h-12 items-center justify-center rounded-control border border-line px-5 text-[16px] font-bold text-ink transition-colors duration-150 hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark";
 
 export default function LivePage() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useBusinessAuth();
   const [listing, setListing] = useState<Listing | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
 

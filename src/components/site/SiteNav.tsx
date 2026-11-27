@@ -9,14 +9,15 @@
 // Account: always a round button at the far end. Signed out it is a person
 // icon that goes to sign-in (/my-courts). Signed in it shows the account's
 // initial and opens a small menu: the email,
+// (the BUSINESS account, the one that owns listings; see lib/business-auth)
 // My courts, Sign out. That menu is the one place to sign out.
 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import { useAuth } from "@/lib/auth-context";
+import { bizAuth } from "@/lib/firebase";
+import { useBusinessAuth } from "@/lib/business-auth";
 import { SITE_TXT } from "@/lib/listings/config";
 import { getDeviceType } from "@/lib/app-config";
 import { trackStoreClick } from "@/lib/analytics";
@@ -40,7 +41,7 @@ export function SiteNav({
   overlay?: boolean; // white-on-photo colours (home hero); same layout
   onNavigate?: () => void; // lets a page save its scroll position before leaving
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading } = useBusinessAuth();
   const signedIn = Boolean(user && !user.isAnonymous);
   const email = user?.email ?? "";
   const [menu, setMenu] = useState(false); // phone menu
@@ -125,7 +126,7 @@ export function SiteNav({
   };
   const out = () => {
     leave();
-    signOut(auth);
+    signOut(bizAuth);
   };
 
   const ring = light ? "focus-visible:outline-white" : "focus-visible:outline-teal-dark";

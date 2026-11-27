@@ -69,13 +69,14 @@ export default function Footer() {
   return (
     <footer data-nav-dark className="border-t border-white/10 bg-surface-dark text-white">
       <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 md:py-16">
-        <div className="grid grid-cols-[1fr_1.4fr] gap-x-6 gap-y-9 md:grid-cols-[1.3fr_1fr_1fr_1fr_1.2fr] md:gap-10">
-          <div className="col-span-2 md:col-span-1">
-            <Link href="/" aria-label="G.O.A.T.S home" className="inline-flex items-center gap-2 rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
-              <Image src="/app-icon.png" alt="" width={64} height={64} className="h-8 w-8 rounded-[8px]" />
-              <span className="wordmark text-[20px] leading-none text-white">G.O.A.T.S</span>
-            </Link>
-          </div>
+        {/* The wordmark heads the footer, the way AllTrails does it: logo on
+            its own line, link columns underneath at full width. */}
+        <Link href="/" aria-label="G.O.A.T.S home" className="inline-flex items-center gap-2 rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+          <Image src="/app-icon.png" alt="" width={64} height={64} className="h-8 w-8 rounded-[8px]" />
+          <span className="wordmark text-[20px] leading-none text-white">G.O.A.T.S</span>
+        </Link>
+
+        <div className="mt-8 grid grid-cols-[1fr_1.4fr] gap-x-6 gap-y-9 md:mt-10 md:grid-cols-[1fr_1fr_1fr_1.2fr] md:gap-10">
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={c.title}>
               <p className="text-[13px] font-bold text-white">{c.title}</p>

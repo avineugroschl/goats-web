@@ -5,6 +5,7 @@
 // the code.
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { SITE_TXT } from "@/lib/listings/config";
 
 const T = SITE_TXT.store;
@@ -21,7 +22,11 @@ export function QrModal({ open, onClose }: { open: boolean; onClose: () => void 
   }, [open, onClose]);
 
   if (!open) return null;
-  return (
+  // Drawn at the end of the page, not where the button is. Opened from the
+  // home page badges it used to sit inside the hero, whose contents rise in,
+  // so there (and only there) the popup glided up. Now it appears the same
+  // way from everywhere. (Found by Avi, 2026-11-27.)
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={T.qrTitle} className="relative w-full max-w-[340px] rounded-card bg-surface-dark px-8 pb-9 pt-10 text-center" onClick={(e) => e.stopPropagation()}>
         <button
@@ -39,6 +44,7 @@ export function QrModal({ open, onClose }: { open: boolean; onClose: () => void 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/qr-download.png" alt="" width={224} height={224} className="mx-auto mt-6 h-56 w-56 rounded-control" />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

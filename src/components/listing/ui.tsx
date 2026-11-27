@@ -159,6 +159,7 @@ export function StepShell({
   children,
   footer,
   note,
+  onExit,
 }: {
   step: number; // 1-based
   total: number;
@@ -166,6 +167,7 @@ export function StepShell({
   children: ReactNode;
   footer: ReactNode;
   note?: ReactNode;
+  onExit?: () => void; // the way out to My courts, from any step
 }) {
   // A field that takes focus while it sits behind the pinned bar is scrolled
   // clear of it, with room for its message. (The browser does not do this by
@@ -183,7 +185,23 @@ export function StepShell({
       <SiteNav current="list" />
       <div className="flex w-full flex-1 flex-col bg-white sm:mx-auto sm:my-10 sm:min-h-[600px] sm:max-w-[520px] sm:flex-none sm:rounded-card sm:border sm:border-line-warm">
         <header className="flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-6">
-          <span className="text-[13px] font-bold text-ink">{SITE_TXT.nav.list}</span>
+          {/* The way back to My courts from any step (the work so far is
+              saved first). Without one, the only exits were the account menu
+              and the browser's own Back. */}
+          {onExit ? (
+            <button
+              type="button"
+              onClick={onExit}
+              className="-my-2 inline-flex items-center gap-1 rounded py-2 text-[13px] font-bold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
+            >
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+              </svg>
+              {SITE_TXT.nav.mine}
+            </button>
+          ) : (
+            <span className="text-[13px] font-bold text-ink">{SITE_TXT.nav.list}</span>
+          )}
           <span className="text-[13px] text-text-secondary">
             Step {step} of {total}
           </span>

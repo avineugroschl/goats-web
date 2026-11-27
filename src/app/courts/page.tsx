@@ -8,8 +8,9 @@ import { Court } from "@/lib/types";
 import { courtPath } from "@/lib/slug";
 import Link from "next/link";
 import GetAppCta from "@/components/GetAppCta";
+import { PlaceSuggestion, placeLocation, suggestPlaces } from "@/lib/google-maps";
 
-const NYC = { lat: 40.7128, lng: -73.9060 };
+const NYC = { lat: 40.7128, lng: -73.9060, label: "NYC" };
 
 // Module-level cache: survives client-side back navigation so returning to
 // this page renders the full list instantly — no spinner, no scroll jump.
@@ -68,6 +69,12 @@ export default function CourtsPage() {
     lat: number;
     lng: number;
   }>(NYC);
+  // Where the list starts and what the "x" goes back to: the visitor's city
+  // from their IP address (/api/geo), or NYC when that is unknown.
+  const [base, setBase] = useState(NYC);
+  // Set once the visitor picks a place themselves (GPS or a typed address),
+  // so a late IP answer never overrides their choice.
+  const chose = useRef(false);
   const [hasGeoPermission, setHasGeoPermission] = useState(false);
   const [customAddress, setCustomAddress] = useState("");
   const [showAddressInput, setShowAddressInput] = useState(false);
@@ -75,22 +82,36 @@ export default function CourtsPage() {
   const [geocoding, setGeocoding] = useState(false);
   const addressInputRef = useRef<HTMLInputElement>(null);
 
+  // Starting location. The page no longer asks for GPS on load (a prompt
+  // before the visitor has done anything gets declined by reflex): it starts
+  // from the IP city, and asks for GPS only on a tap of "use my location".
+  // Someone who already allowed location on an earlier visit gets GPS straight
+  // away, since that needs no prompt.
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setUserLocation({
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-          });
-          setHasGeoPermission(true);
-          setLocationLabel("Your Location");
-        },
-        () => {
-          // Denied — keep NYC default
-        }
-      );
-    }
+    let cancelled = false;
+    fetch("/api/geo")
+      .then((r) => (r.status === 200 ? r.json() : null))
+      .then((g: { lat: number; lng: number; city: string } | null) => {
+        if (cancelled || !g) return;
+        setBase({ lat: g.lat, lng: g.lng, label: g.city });
+        if (chose.current) return;
+        setUserLocation({ lat: g.lat, lng: g.lng });
+        setLocationLabel(g.city);
+      })
+      .catch(() => {
+        // Keep the NYC default
+      });
+    navigator.permissions
+      ?.query({ name: "geolocation" })
+      .then((p) => {
+        if (!cancelled && p.state === "granted") useMyLocation();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // Runs once on mount; useMyLocation only touches state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -138,9 +159,9 @@ export default function CourtsPage() {
     }
   }, [showAddressInput]);
 
-  const [suggestions, setSuggestions] = useState<
-    { display_name: string; lat: string; lon: string }[]
-  >([]);
+  // Address search runs on Google Places (lib/google-maps). Its script loads
+  // the first time someone types here, never with the page.
+  const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   function onAddressChange(value: string) {
@@ -151,64 +172,39 @@ export default function CourtsPage() {
       return;
     }
     debounceRef.current = setTimeout(async () => {
-      try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(value)}&limit=5&countrycodes=us`,
-          { headers: { "User-Agent": "GoatsApp-Web" } }
-        );
-        const data = await res.json();
-        setSuggestions(data);
-      } catch {
-        setSuggestions([]);
-      }
+      setSuggestions(await suggestPlaces(value).catch(() => []));
     }, 300);
   }
 
-  function selectSuggestion(suggestion: {
-    display_name: string;
-    lat: string;
-    lon: string;
-  }) {
-    const shortName =
-      suggestion.display_name.split(",").slice(0, 2).join(",").trim();
-    setUserLocation({
-      lat: parseFloat(suggestion.lat),
-      lng: parseFloat(suggestion.lon),
-    });
-    setLocationLabel(shortName);
-    setShowAddressInput(false);
-    setCustomAddress("");
+  async function selectSuggestion(suggestion: PlaceSuggestion) {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     setSuggestions([]);
-  }
-
-  async function geocodeAddress(address: string) {
     setGeocoding(true);
     try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1&countrycodes=us`,
-        { headers: { "User-Agent": "GoatsApp-Web" } }
-      );
-      const data = await res.json();
-      if (data.length > 0) {
-        const shortName =
-          data[0].display_name.split(",").slice(0, 2).join(",").trim();
-        setUserLocation({
-          lat: parseFloat(data[0].lat),
-          lng: parseFloat(data[0].lon),
-        });
-        setLocationLabel(shortName);
-        setShowAddressInput(false);
-        setCustomAddress("");
-        setSuggestions([]);
-      }
+      const at = await placeLocation(suggestion).catch(() => null);
+      if (!at) return;
+      chose.current = true;
+      setUserLocation(at);
+      setLocationLabel(suggestion.text.split(",").slice(0, 2).join(",").trim());
+      setShowAddressInput(false);
+      setCustomAddress("");
     } finally {
       setGeocoding(false);
     }
   }
 
+  // Enter or Go without picking from the list: take the best match.
+  async function geocodeAddress(address: string) {
+    setGeocoding(true);
+    const first = (await suggestPlaces(address).catch(() => []))[0];
+    if (first) await selectSuggestion(first);
+    else setGeocoding(false);
+  }
+
   function useMyLocation() {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((pos) => {
+        chose.current = true;
         setUserLocation({
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
@@ -251,7 +247,7 @@ export default function CourtsPage() {
   return (
     <div className="bg-paper">
     <PhotoHero current="courts" src="/site/hero-courts.jpg" alt="An empty gym with a hoop on the far wall" position="object-[50%_35%]" scrim="bg-black/35" compact onNavigate={saveScrollPosition}>
-      <h1 className={heroH1}>Basketball courts</h1>
+      <h1 className={heroH1}>Find your court</h1>
       <div className="mt-6 flex h-14 w-full max-w-[640px] items-center gap-3 rounded-full bg-white px-5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.5)]">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="shrink-0 text-text-secondary" aria-hidden="true">
           <circle cx="9" cy="9" r="5.5" />
@@ -268,47 +264,79 @@ export default function CourtsPage() {
       </div>
     </PhotoHero>
     <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-10">
-      {/* Location */}
-      <div className="mb-6 flex flex-col gap-3">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-text-secondary">Results for:</span>
-          <button
-            onClick={() => setShowAddressInput(!showAddressInput)}
-            className="text-sm font-semibold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal"
-          >
-            {locationLabel}
-          </button>
-          {locationLabel !== "Your Location" && hasGeoPermission && (
+      {/* Get the app: the list has names and addresses; the app has the rest.
+          Sits above the list header so the header stays attached to the
+          list it controls (Avi, 2026-11-26). */}
+      <GetAppCta className="mb-10 sm:mb-12" />
+
+      {/* The list's one header. It names what the list is ("Courts near
+          NYC") and is also the control for it: the place is the part you tap
+          to change it. Before 2026-11-27 a small "Results for: NYC" line and
+          a separate "Courts near NYC" heading said the same thing twice.
+          Tapping the place brings up "Use my location" beside it and the
+          address box below it; the row's right side belongs to the other way
+          in: by area. */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h2 className="flex flex-wrap items-baseline gap-x-2 text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[32px]">
+            {search.trim() && !loading ? (
+              `${filtered.length} ${filtered.length === 1 ? "court" : "courts"} found`
+            ) : (
+              <>
+                Courts near
+                <button
+                  type="button"
+                  aria-expanded={showAddressInput}
+                  onClick={() => setShowAddressInput(!showAddressInput)}
+                  className="inline-flex items-baseline gap-1.5 rounded text-left font-bold underline decoration-teal decoration-[3px] underline-offset-[6px] hover:decoration-teal-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-dark"
+                >
+                  {locationLabel === "Your Location" ? "you" : locationLabel}
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="translate-y-[-2px] self-center" aria-hidden="true"><path d="M3 5l4 4 4-4" /></svg>
+                  <span className="sr-only">Change location</span>
+                </button>
+                {locationLabel !== base.label && locationLabel !== "Your Location" && (
+                  <button
+                    type="button"
+                    aria-label="Clear location"
+                    onClick={() => {
+                      setShowAddressInput(false);
+                      setCustomAddress("");
+                      if (hasGeoPermission) {
+                        useMyLocation();
+                      } else {
+                        setUserLocation({ lat: base.lat, lng: base.lng });
+                        setLocationLabel(base.label);
+                      }
+                    }}
+                    className="flex h-8 w-8 items-center justify-center self-center rounded-full text-[20px] font-normal leading-none text-text-secondary hover:bg-black/[0.05] hover:text-ink focus-visible:outline-2 focus-visible:outline-teal-dark"
+                  >
+                    &times;
+                  </button>
+                )}
+              </>
+            )}
+          </h2>
+          {/* Appears beside the place only once it has been tapped, along
+              with the address box below. */}
+          {showAddressInput && locationLabel !== "Your Location" && (
             <button
+              type="button"
               onClick={useMyLocation}
-              className="text-xs text-text-secondary hover:text-ink"
+              className="inline-flex items-center gap-1 rounded-full border border-line-warm bg-white px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
             >
-              (use my location)
-            </button>
-          )}
-          {locationLabel !== "NYC" && locationLabel !== "Your Location" && (
-            <button
-              onClick={() => {
-                setShowAddressInput(false);
-                setCustomAddress("");
-                if (hasGeoPermission) {
-                  useMyLocation();
-                } else {
-                  setUserLocation(NYC);
-                  setLocationLabel("NYC");
-                }
-              }}
-              className="text-xs text-text-secondary hover:text-ink"
-            >
-              &times;
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v3m0 12v3M3 12h3m12 0h3M12 8a4 4 0 100 8 4 4 0 000-8z" /></svg>
+              Use my location
             </button>
           )}
         </div>
+        <Link href="/basketball-courts" onClick={saveScrollPosition} className="rounded text-[15px] font-bold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">
+          Browse by area
+        </Link>
       </div>
 
       {/* Address Input */}
       {showAddressInput && (
-        <div className="relative mb-6">
+        <div className="relative mb-6 max-w-[440px]">
           <div className="flex gap-2">
             <input
               ref={addressInputRef}
@@ -322,7 +350,7 @@ export default function CourtsPage() {
                   geocodeAddress(customAddress.trim());
                 }
               }}
-              className="flex-1 rounded-control border border-line-warm bg-white px-4 py-2 text-sm text-text-primary placeholder:text-text-secondary outline-none focus:border-ink"
+              className="h-11 min-w-0 flex-1 rounded-control border border-line-warm bg-white px-4 text-[16px] text-text-primary placeholder:text-text-secondary outline-none focus:border-ink"
             />
             <button
               onClick={() => {
@@ -332,7 +360,7 @@ export default function CourtsPage() {
                 }
               }}
               disabled={geocoding}
-              className="rounded-control bg-ink px-4 py-2 text-sm font-bold text-white hover:bg-black disabled:opacity-50"
+              className="h-11 rounded-control bg-ink px-5 text-[15px] font-bold text-white hover:bg-black disabled:opacity-50"
             >
               {geocoding ? "..." : "Go"}
             </button>
@@ -348,16 +376,13 @@ export default function CourtsPage() {
                   }}
                   className="w-full px-4 py-3 text-left text-sm text-text-primary hover:bg-surface-variant first:rounded-t-xl last:rounded-b-xl"
                 >
-                  {s.display_name}
+                  {s.text}
                 </button>
               ))}
             </div>
           )}
         </div>
       )}
-
-      {/* Get the app: the list has names and addresses; the app has the rest. */}
-      <GetAppCta className="mb-6" />
 
       {/* Court List */}
       {loading ? (
@@ -369,18 +394,15 @@ export default function CourtsPage() {
       ) : (
         <>
           {/* The nearest few, as a plain list. More only when asked for. */}
-          <h2 className="mb-1 text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-ink sm:text-[26px]">
-            {search.trim() ? `${filtered.length} ${filtered.length === 1 ? "court" : "courts"} found` : `Courts near ${locationLabel === "Your Location" ? "you" : locationLabel}`}
-          </h2>
-          <ul className="divide-y divide-line-warm border-b border-line-warm">
+          <ul className="divide-y divide-line-warm border-y border-line-warm">
             {filtered.slice(0, shown).map((court) => (
               <li key={court.id}>
                 <CourtCard court={court} userLocation={userLocation} />
               </li>
             ))}
           </ul>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            {filtered.length > shown ? (
+          {filtered.length > shown && (
+            <div className="mt-8 flex justify-center">
               <button
                 type="button"
                 onClick={() => { shownCache = shown + PAGE; setShown(shown + PAGE); }}
@@ -388,11 +410,8 @@ export default function CourtsPage() {
               >
                 Show more courts
               </button>
-            ) : <span />}
-            <Link href="/basketball-courts" onClick={saveScrollPosition} className="self-start rounded text-[16px] font-bold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal sm:self-auto">
-              Browse courts by city
-            </Link>
-          </div>
+            </div>
+          )}
         </>
       )}
     </main>

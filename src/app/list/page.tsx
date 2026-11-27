@@ -6,8 +6,9 @@
 // court that is already listed (?edit=<listingId>), which saves through the
 // server and never touches drafts.
 
-import { useEffect, useRef, useState } from "react";
-import { useAuth } from "@/lib/auth-context";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useBusinessAuth } from "@/lib/business-auth";
 import { Button, ChipGroup, Counter, Field, StepShell, inputClass } from "@/components/listing/ui";
 import { PageLoading, SignIn } from "@/components/listing/SignIn";
 import { AddressPicker } from "@/components/listing/AddressPicker";
@@ -67,7 +68,7 @@ const FIELD_NAMES: Record<string, string> = {
 const SAVE_DELAY_MS = 800;
 
 export default function ListPage() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useBusinessAuth();
   const signedIn = Boolean(user && !user.isAnonymous);
 
   const [draftId, setDraftId] = useState<string | null>(null); // null until the draft is resolved
@@ -82,6 +83,12 @@ export default function ListPage() {
   const [sending, setSending] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
   const dirty = useRef(false);
+  const router = useRouter();
+  // The newest values, for a save that has to happen on the way out.
+  const latest = useRef({ form, photo, step });
+  latest.current = { form, photo, step };
+  // The step this visit opened on. The browser's Back returns here last.
+  const entryStep = useRef<number | null>(null);
 
   const set = <K extends keyof ListingForm>(k: K, v: ListingForm[K]) => {
     dirty.current = true;
@@ -102,6 +109,7 @@ export default function ListPage() {
         if (!l || l.ownerId !== user.uid) return window.location.replace("/my-courts");
         setForm({ ...EMPTY_FORM, ...l.form });
         setPhoto(l.photo);
+        entryStep.current = REVIEW;
         setStep(REVIEW);
         setEditing(true);
         setDraftId(l.id);
@@ -114,9 +122,12 @@ export default function ListPage() {
       if (d) {
         setForm(d.form);
         setPhoto(d.photo);
-        setStep(Math.min(Math.max(d.step, 0), REVIEW));
+        const at = Math.min(Math.max(d.step, 0), REVIEW);
+        entryStep.current = at;
+        setStep(at);
         setDraftId(d.id);
       } else {
+        entryStep.current = 0;
         setDraftId(newDraftId());
       }
     })();
@@ -132,10 +143,50 @@ export default function ListPage() {
       // the draft, and it would reappear in My courts.
       if (!dirty.current) return;
       dirty.current = false;
-      saveDraft(user.uid, { id: draftId, form, photo, step }).catch(() => { dirty.current = true; });
+      saveDraft(user.uid, { id: draftId, form, photo, step })
+        .then(() => {
+          // Once the draft exists, the address names it, so a refresh comes
+          // back to this draft (a "?new=1" address would start another).
+          if (!new URLSearchParams(window.location.search).get("d")) {
+            window.history.replaceState(window.history.state, "", `/list?d=${draftId}`);
+          }
+        })
+        .catch(() => { dirty.current = true; });
     }, SAVE_DELAY_MS);
     return () => clearTimeout(t);
   }, [user, draftId, form, photo, step, editing]);
+
+  // Save anything not yet saved, right now. Used on the way out: the autosave
+  // above waits a moment after each change, and leaving inside that moment
+  // used to drop the last thing typed.
+  const flush = useCallback(async () => {
+    if (!user || !draftId || editing || !dirty.current) return;
+    dirty.current = false;
+    await saveDraft(user.uid, { id: draftId, ...latest.current }).catch(() => { dirty.current = true; });
+  }, [user, draftId, editing]);
+  useEffect(() => {
+    const onHide = () => void flush();
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      onHide();
+    };
+  }, [flush]);
+
+  // Each step is its own entry in the browser's history, so the browser's
+  // (or the phone's) Back goes to the step before, not out of the form.
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const to = (e.state as { listStep?: number } | null)?.listStep ?? entryStep.current;
+      if (typeof to !== "number") return;
+      dirty.current = true;
+      setTried(false);
+      setFromReview(false);
+      setStep(Math.min(Math.max(to, 0), REVIEW));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   if (loading) return <PageLoading />;
   if (!signedIn || !user) return <SignIn />;
@@ -151,6 +202,14 @@ export default function ListPage() {
     setTried(false);
     setFromReview(viaReview);
     setStep(to);
+    window.history.pushState({ listStep: to }, "", window.location.href);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  // Out to My courts from any step. A draft is saved first; changes to a
+  // listed court are only ever saved by its Save button.
+  async function exit() {
+    await flush();
+    router.push("/my-courts");
   }
   // Show each affected field's message and bring the first one into view.
   function showProblems() {
@@ -258,7 +317,7 @@ export default function ListPage() {
     );
 
   return (
-    <StepShell step={step + 1} total={STEPS.length} title={TXT[id].title} footer={footer} note={note}>
+    <StepShell step={step + 1} total={STEPS.length} title={TXT[id].title} footer={footer} note={note} onExit={exit}>
       {id === "where" && (
         <div>
           <Field label={TXT.where.name} required error={err("name")}>

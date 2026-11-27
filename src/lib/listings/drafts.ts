@@ -18,7 +18,9 @@ import {
   where,
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { db, storage } from "@/lib/firebase";
+// Drafts and their photos belong to a business account, so they go through
+// the business connection (see lib/firebase.ts).
+import { bizDb as db, bizStorage as storage } from "@/lib/firebase";
 import { processCourtCardImage, processCourtFullImage } from "@/lib/processImage";
 import { AccessType, CourtCondition, CourtSetting, FacilityKindId, StepId, ThreePointLine, TXT } from "./config";
 

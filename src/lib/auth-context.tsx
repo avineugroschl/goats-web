@@ -109,7 +109,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {
-        await subscribeToProfile(firebaseUser.uid);
+        // A refused or failed profile read must not leave `loading` stuck:
+        // every screen (and the account button) waits on it. 2026-11-26.
+        await subscribeToProfile(firebaseUser.uid).catch((e) => console.error("profile load failed:", e));
       } else {
         operatorUnsubRef.current?.();
         operatorUnsubRef.current = null;

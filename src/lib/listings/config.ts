@@ -54,16 +54,22 @@ export const TXT = {
     google: "Continue with Google",
     or: "or",
     email: "Email",
-    password: "Password",
+    // Business sign-in (2026-11-27): Google, or a link sent to the email.
+    // No passwords. DRAFT, Avi approves.
+    sendLink: "Email me a sign-in link",
+    sending: "Sending",
+    sentTitle: "Check your email",
+    sentLead: (email: string) => `We sent a sign-in link to ${email}. Open it on this device to continue.`,
+    resend: "Send it again",
+    resent: "Sent again.",
+    otherEmail: "Use a different email",
+    confirmTitle: "Confirm your email",
+    confirmLead: "Enter the email this link was sent to.",
+    confirmWrong: "That is not the email this link was sent to.",
     go: "Continue",
-    toCreate: "New here? Create an account",
-    toSignIn: "Have an account? Sign in",
-    forgot: "Forgot password?",
-    resetSent: "Check your email for a reset link.",
+    expired: "That link has already been used or is too old. Enter your email for a new one.",
+    notReady: "Sign-in is not available yet.",
     errEmail: "Enter a valid email address",
-    errPassword: "Use at least 6 characters",
-    errWrong: "That email and password do not match.",
-    errTaken: "That email already has an account. Sign in instead.",
     errOther: "That did not work. Try again.",
   },
   live: {
@@ -189,7 +195,7 @@ export const SITE_TXT = {
   store: {
     appStoreAlt: "Download on the App Store",
     playAlt: "Get it on Google Play",
-    qrTitle: "Get G.O.A.T.S on your phone",
+    qrTitle: "Scan with your phone",
   },
   home: {
     // Avi's original headline and line, restored 2026-11-26: a quick punchline
@@ -203,7 +209,7 @@ export const SITE_TXT = {
     // after the courts row. DRAFT.
     pitchLabel: "Why players use G.O.A.T.S",
     pitch: [
-      { title: "Skip the organizing", body: "Made for spontaneous players. Decide now, ball now." },
+      { title: "Skip the organizing", body: "Made for spontaneous players. Decide now, play now." },
       { title: "Connect with players", body: "Find the ballers in your community." },
       { title: "Simple to use", body: "Nothing to learn. The app fits into your game." },
     ],
@@ -244,11 +250,18 @@ export const SITE_TXT = {
   // says what is there. DRAFT.
   court: {
     appTitle: "See this court in the G.O.A.T.S app",
+    // Five concrete things, then "And much more": four items alone read as
+    // "this is all the app has" (Avi, 2026-11-26). No separate closing line
+    // (Avi cut it). Only things the app really has. DRAFT.
+    // Wording and order settled with Avi (2026-11-26). "Court photos", not
+    // "Photos of the court": most courts have one photo.
     appItems: [
-      "Who is checked in right now",
-      "Hours, lights and number of hoops",
-      "Photos of the court",
-      "Our review and comments from players",
+      "Who\u2019s checked in right now",
+      "Court chat and comments from players",
+      "Alerts when players check in",
+      "Court photos",
+      "Hours, lights and hoops",
+      "And much more",
     ],
     nearbyTitle: "Courts nearby",
   },

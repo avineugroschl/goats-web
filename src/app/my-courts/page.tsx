@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@/lib/auth-context";
+import { useBusinessAuth } from "@/lib/business-auth";
 import { PageLoading, SignIn } from "@/components/listing/SignIn";
 import { SiteNav } from "@/components/site/SiteNav";
 import { MAX_DRAFTS, STEPS, TXT } from "@/lib/listings/config";
@@ -41,7 +41,7 @@ function describe(l: Listing): { text: string; tone: "ok" | "warn" | "off"; acti
 }
 
 export default function MyCourtsPage() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useBusinessAuth();
   const signedIn = Boolean(user && !user.isAnonymous);
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
   const [listings, setListings] = useState<Listing[] | null>(null);
