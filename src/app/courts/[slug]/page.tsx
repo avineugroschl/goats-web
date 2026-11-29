@@ -9,6 +9,7 @@ import { CourtMap } from "@/components/site/CourtMap";
 import BackButton from "@/components/BackButton";
 import { StoreBadges } from "@/components/site/StoreBadges";
 import { SITE_TXT } from "@/lib/listings/config";
+import { OWN } from "@/lib/owners/config";
 import CourtFeedbackButton from "@/components/CourtFeedbackButton";
 import { getCourtBySlug, getCourtByLegacyId, getCourtsForAreas, getLocalPreviewCourt, getNearbyCourts } from "@/lib/courts-data";
 import { areaFor } from "@/lib/site/metros";
@@ -235,6 +236,17 @@ export default async function CourtDetailsPage({
         </section>
       )}
 
+      {/* Owners claim the court here (2026-11-28). Kept small and last on
+          purpose: the page is for players (Avi, 2026-11-27). Not shown on a
+          court a business listed, or one that already has a verified owner. */}
+      {!(court as { listingId?: string }).listingId && !(court as { ownerAccountId?: string }).ownerAccountId && (
+        <p className="mt-10 text-[14px] text-text-secondary">
+          {OWN.courtPage.q}{" "}
+          <Link href={`/claim/${court.id}`} className="font-medium text-ink underline underline-offset-2 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">
+            {OWN.courtPage.link}
+          </Link>
+        </p>
+      )}
     </main>
     <Footer />
     </div>

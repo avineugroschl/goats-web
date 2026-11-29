@@ -62,7 +62,15 @@ Filled in as each piece is built.
 | Public site copy (home, facility, advertising, nav, footer) | `SITE_TXT` in `src/lib/listings/config.ts` |
 | App capture crops used on the public pages | `public/site/app-court-*.jpg` (cut from `public/screenshot-court-detail-new.png`) |
 | Admin "Paid Listings" tab | `src/app/admin/PaidListingsTab.tsx` |
-| Local test mode | `npm run dev:local` + `local-listings.sh` in the app repo |
+| Local test mode | `npm run dev:local` + `local-listings.sh` in the app repo; `local-seed-courts.mjs` copies 8 real courts in; `local-stripe.sh` forwards Stripe test payments |
+| Court owners: claim a court, get a listing verified, venue tools ($20 a month), all copy and price (2026-11-28) | `src/lib/owners/` (config.ts, status.ts), `src/components/owners/` |
+| Claim page ("Own this place?" at the bottom of a court page links here) | `src/app/claim/[courtId]/` |
+| Owner screens: get verified, edit a claimed court, venue tools | `src/app/my-courts/verify`, `my-courts/court`, `my-courts/tools` |
+| Admin "Owners" tab (approve, decline, remove owner, last active) | `src/app/admin/OwnersTab.tsx` |
+| App-style court card on the review step | `src/components/listing/AppCourtCard.tsx` |
+| Local test inbox (every email and sign-in link, local mode only) | `src/app/dev/inbox`, `src/app/api/dev/inbox` |
+| Delete a business account (link at the bottom of My courts) | `src/app/my-courts/delete` |
+| Admin sign-in on /admin itself (player-pool admin, email+password or Google); /admin no longer depends on the old /operator sign-in | `src/app/admin/AdminSignIn.tsx` |
 
 ## Change log
 
@@ -73,3 +81,5 @@ Filled in as each piece is built.
 - 2026-11-24: Payment (Stripe checkout through the server), live page, edit mode, My courts states, address lookup with map pin, sales pages, home entry cards and the admin Paid Listings tab built. Also fixed in shared code: `auth-context.tsx` kept `loading` false before the profile arrived, which bounced a direct visit to /admin.
 - 2026-11-25: Public site redesign on branch `paid-listings` (local only): one top bar and footer on every public page, new home page built on the 175th and Amsterdam capture, reworked /list-a-court and /advertise, walkthrough bottom bar now scrolls with the page and names what is still needed. `src/components/site/Doors.tsx` removed (replaced by two links on the home page).
 - 2026-11-25 (later): Second design pass. Home page rebuilt around `CourtHero` (real 175th and Amsterdam photo that settles into its court page), real courts in `src/lib/site/courts.ts`, goat icon beside the wordmark in `SiteNav`, single page colour (beige bands removed), Barlow Condensed for the home headline only, compact "N fields need attention" summary in the walkthrough. Design rules now live in `DESIGN.md`.
+- 2026-11-28: Court owners built on `paid-listings` (local only): claiming (free, Avi confirms by phone), Get verified for listings, venue tools add-on ($20 a month: status line, deal, message players, stats), admin Owners tab, local test inbox. The old operator dashboard's status line / promo / notifications reuse the SAME court fields, so the apps show them with no change. Walkthrough: map hidden until an address is picked, review step shows an app-style card and a summary per section, live page points to Get verified.
+- 2026-11-28 (later): business account deletion (My courts -> Delete account); /admin has its own sign-in and Sign Out returns to it (was: bounced signed-out visitors to the home page, and only /operator could sign an admin in). `/delete-account` business section now points to the self-serve delete.

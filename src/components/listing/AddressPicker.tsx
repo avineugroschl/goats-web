@@ -27,7 +27,8 @@ export function AddressPicker({ address, lat, lng, error, onChange }: Props) {
   const [list, setList] = useState<{ placeId: string; text: string }[]>([]);
   const [searched, setSearched] = useState(false);
   const [nearby, setNearby] = useState<NearbyCourt[] | null>(null); // awaiting "is it one of these?"
-  const [already, setAlready] = useState(false);
+  // "Yes, it is already listed": the courts it could be, each with a claim link.
+  const [already, setAlready] = useState<NearbyCourt[] | null>(null);
   const token = useRef(Math.random().toString(36).slice(2) + Date.now().toString(36));
   const typed = useRef(false);
 
@@ -105,9 +106,9 @@ export function AddressPicker({ address, lat, lng, error, onChange }: Props) {
             onClick={() => {
               typed.current = false;
               onChange({ address: "", lat: null, lng: null });
+              setAlready(nearby);
               setNearby(null);
               setPending(null);
-              setAlready(true);
             }}
           >
             {T.nearbyYes}
@@ -133,7 +134,7 @@ export function AddressPicker({ address, lat, lng, error, onChange }: Props) {
               aria-controls={`${id}-list`}
               onChange={(e) => {
                 typed.current = true;
-                setAlready(false);
+                setAlready(null);
                 // Typing again means the old pin no longer matches the text.
                 onChange({ address: e.target.value, lat: null, lng: null });
               }}
@@ -160,14 +161,27 @@ export function AddressPicker({ address, lat, lng, error, onChange }: Props) {
           </div>
         )}
       </Field>
-      {already && <p className="-mt-2 mb-4 text-[14px] text-ink">{T.already}</p>}
-      {lat !== null && lng !== null ? (
-        <PinMap lat={lat} lng={lng} onMove={(a, b) => onChange({ address, lat: a, lng: b })} />
-      ) : (
-        <div className="flex h-56 items-center justify-center rounded-card border border-dashed border-line bg-bg text-[14px] text-text-secondary">
-          {busy ? T.searching : T.mapHint}
+      {already && (
+        // A court already on G.O.A.T.S is claimed, not listed (free, its own
+        // flow). Offered here because this is where an owner finds out.
+        <div className="-mt-2 mb-5 rounded-control bg-paper px-4 py-3 text-[14px] leading-[1.5] text-ink">
+          <p>{T.already}</p>
+          <ul className="mt-2 flex flex-col gap-1">
+            {already.map((c) => (
+              <li key={c.id}>
+                <a href={`/claim/${c.id}`} className="font-bold underline underline-offset-2 hover:decoration-teal">{T.claimIt(c.name)}</a>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
+      {/* The map appears once there is a pin to move: an empty map box before
+          an address is picked was dead space (2026-11-28). */}
+      {lat !== null && lng !== null ? (
+        <PinMap lat={lat} lng={lng} onMove={(a, b) => onChange({ address, lat: a, lng: b })} />
+      ) : busy ? (
+        <p className="text-[14px] text-text-secondary" role="status">{T.searching}</p>
+      ) : null}
     </div>
   );
 }

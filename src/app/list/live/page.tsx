@@ -55,6 +55,16 @@ export default function LivePage() {
             <p className="mt-2 text-[16px] text-text-secondary">{T.lead(listing.form.name)}</p>
             <div className="mt-8 flex flex-col gap-2">
               <Link className={primary} href="/my-courts">{T.mine}</Link>
+              <Link className={quiet} href={`/courts/${listing.courtId}`}>{T.see}</Link>
+            </div>
+            {/* The one next step worth taking: verification (free), which is
+                also the way into venue tools. */}
+            <div className="mt-8 border-t border-line-warm pt-6">
+              <p className="text-[17px] font-bold text-ink">{T.nextTitle}</p>
+              <p className="mt-1 text-[15px] leading-[1.5] text-text-secondary">{T.nextBody}</p>
+              <Link className="mt-3 inline-block rounded text-[15px] font-bold text-ink underline underline-offset-2 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark" href={`/my-courts/verify?listing=${listing.id}`}>
+                {T.nextLink}
+              </Link>
             </div>
           </>
         ) : (

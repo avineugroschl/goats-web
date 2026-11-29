@@ -225,3 +225,47 @@ export function StepShell({
     </div>
   );
 }
+
+// The focused white card on the page colour, used by sign-in, the live page,
+// claim and verify (2026-11-28: one shell instead of four copies). `width`
+// "wide" is for the editing screens that hold a form.
+export function Panel({ children, current, width = "narrow" }: { children: ReactNode; current?: "mine" | "list"; width?: "narrow" | "wide" }) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-paper">
+      <SiteNav current={current} />
+      <div
+        className={`flex w-full flex-1 flex-col bg-white px-5 pb-10 sm:mx-auto sm:my-12 sm:flex-none sm:rounded-card sm:border sm:border-line-warm sm:px-8 ${
+          width === "wide" ? "sm:max-w-[560px]" : "sm:max-w-[440px]"
+        }`}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export const panelTitle = "mt-8 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [text-wrap:balance]";
+export const panelLead = "mt-2 text-[16px] leading-[1.5] text-text-secondary [text-wrap:pretty]";
+
+// A text box with a live character count under it (Field reserves the
+// error line; the count sits at the right of the same line).
+export function CountedText({
+  id, value, onChange, max, rows = 4, placeholder,
+}: { id: string; value: string; onChange: (v: string) => void; max: number; rows?: number; placeholder?: string }) {
+  return (
+    <div className="relative">
+      <textarea
+        id={id}
+        rows={rows}
+        maxLength={max}
+        className={`${inputClass} h-auto resize-none py-3 leading-[1.45]`}
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <span className="pointer-events-none absolute -bottom-5 right-0 text-[12px] tabular-nums text-text-muted" aria-hidden="true">
+        {value.length}/{max}
+      </span>
+    </div>
+  );
+}

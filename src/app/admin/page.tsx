@@ -1,6 +1,8 @@
 "use client";
 
 import { PaidListingsTab } from "./PaidListingsTab";
+import { OwnersTab } from "./OwnersTab";
+import { AdminSignIn } from "./AdminSignIn";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -34,7 +36,7 @@ import PipelineAccuracyPanel from "@/components/PipelineAccuracyPanel";
 
 
 
-type AdminTab = "applications" | "listings" | "courts" | "liveCourts" | "dashboard" | "ambassadors";
+type AdminTab = "applications" | "listings" | "owners" | "courts" | "liveCourts" | "dashboard" | "ambassadors";
 type DashTab = "comments" | "feedback" | "users" | "profilePics" | "checkIns" | "ratings" | "deletedOperators" | "pipeline";
 
 
@@ -53,11 +55,8 @@ export default function AdminReviewPanel() {
     isCourtsOnly ? "courts" : "listings"
   );
 
-  useEffect(() => {
-    if (!authLoading && (!user || (!profile?.isAdmin && !profile?.canEditCourts))) {
-      router.push("/");
-    }
-  }, [authLoading, user, profile, router]);
+  // Signed out, or not an admin: /admin shows its own sign-in (AdminSignIn,
+  // 2026-11-28) instead of sending the visitor to the home page.
 
   // Honor ?tab=... on first mount so the form pages can navigate back to a
   // specific tab. Read once from window.location to avoid the Suspense
@@ -69,7 +68,7 @@ export default function AdminReviewPanel() {
     if (typeof window === "undefined") return;
     const allowed: AdminTab[] = isCourtsOnly
       ? ["courts", "liveCourts"]
-      : ["listings", "applications", "courts", "liveCourts", "dashboard", "ambassadors"];
+      : ["listings", "owners", "applications", "courts", "liveCourts", "dashboard", "ambassadors"];
     const tab = new URLSearchParams(window.location.search).get("tab");
     if (allowed.includes(tab as AdminTab)) {
       setActiveTab(tab as AdminTab);
@@ -85,6 +84,8 @@ export default function AdminReviewPanel() {
       </div>
     );
   }
+  if (!user) return <AdminSignIn />;
+  if (!profile?.isAdmin && !profile?.canEditCourts) return <AdminSignIn notAdmin />;
 
   return (
     <main className="min-h-screen bg-dash-bg">
@@ -118,8 +119,7 @@ export default function AdminReviewPanel() {
           </Link>
           <button
             onClick={async () => {
-              await signOut(auth);
-              router.push("/operator");
+              await signOut(auth); // back to /admin's own sign-in
             }}
             className="flex items-center gap-2 rounded-lg border border-dash-border px-3 py-1.5 text-xs text-white/50 transition-colors hover:border-coral/40 hover:text-coral"
           >
@@ -138,6 +138,7 @@ export default function AdminReviewPanel() {
         <div className="mx-auto flex max-w-5xl gap-1 pt-4">
           {([
             { id: "listings" as const, label: "Paid Listings" },
+            { id: "owners" as const, label: "Owners" },
             // LEGACY tab (old operator portal, see LEGACY.md). Kept for existing operators.
             { id: "applications" as const, label: "Operator Applications" },
             { id: "courts" as const, label: "Pending Courts" },
@@ -162,6 +163,7 @@ export default function AdminReviewPanel() {
 
       <div className="mx-auto max-w-5xl px-6 py-8 sm:px-12">
         {activeTab === "listings" && !isCourtsOnly && <PaidListingsTab />}
+        {activeTab === "owners" && !isCourtsOnly && <OwnersTab />}
         {activeTab === "applications" && !isCourtsOnly && <ApplicationsTab />}
         {activeTab === "courts" && <PendingCourtsTab />}
         {activeTab === "liveCourts" && <LiveCourtsTab />}

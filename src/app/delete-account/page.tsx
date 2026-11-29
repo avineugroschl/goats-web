@@ -32,8 +32,8 @@ export default function DeleteAccount() {
           </div>
 
           {/* Business account: the one that owns paid court listings
-              (/list, /my-courts). There is no self-serve delete for it yet,
-              so deleting goes through email. DRAFT copy, Avi approves. */}
+              (/list, /my-courts). Self-serve delete since 2026-11-28:
+              My courts -> Delete account (/my-courts/delete). */}
           <div className="rounded-2xl border border-dash-border bg-dash-surface p-6">
             <h2 className="font-display mb-4 text-lg font-bold text-white">Business account (court listings)</h2>
             <p className="mb-4">
@@ -43,8 +43,10 @@ export default function DeleteAccount() {
               end of the month you paid for.
             </p>
             <p>
-              To delete your business account itself, email us and we&apos;ll delete it for you. Your
-              player account in the app is separate and isn&apos;t affected.
+              To delete your business account itself, sign in to{" "}
+              <Link href="/my-courts/delete" className="font-medium text-teal hover:underline">My courts</Link>{" "}
+              and choose Delete account at the bottom of the page. Your player account in the app is
+              separate and isn&apos;t affected.
             </p>
           </div>
 

@@ -18,15 +18,15 @@
 import { useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { GoogleAuthProvider, sendSignInLinkToEmail, signInWithPopup } from "firebase/auth";
-import { BUSINESS_READY, bizAuth } from "@/lib/firebase";
+import { BUSINESS_READY, USING_EMULATORS, bizAuth } from "@/lib/firebase";
 import { rememberLinkEmail, useBusinessAuth } from "@/lib/business-auth";
-import { LISTING_PRICE, TXT } from "@/lib/listings/config";
+import { TXT } from "@/lib/listings/config";
 import { Button, Field, inputClass } from "./ui";
 
 const T = TXT.signIn;
 const validEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v.trim());
 
-export function SignIn({ title = T.title, showPrice = true }: { title?: string; showPrice?: boolean }) {
+export function SignIn({ title = T.title }: { title?: string }) {
   const { link, finishLink, dismissLink } = useBusinessAuth();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -126,6 +126,12 @@ export function SignIn({ title = T.title, showPrice = true }: { title?: string; 
         <p className="mt-3 min-h-[20px] text-center text-[14px]" aria-live="polite">
           {error ? <span className="text-coral-dark">{error}</span> : resent ? <span className="text-teal-dark">{T.resent}</span> : null}
         </p>
+        {/* Local test mode only: no email goes out, the link is in the test inbox. */}
+        {USING_EMULATORS && (
+          <a href="/dev/inbox" target="_blank" className="mt-6 block rounded-control border border-dashed border-coral px-4 py-3 text-center text-[14px] font-medium text-coral-dark">
+            Local test: open the test inbox for the link
+          </a>
+        )}
       </>
     );
   }
@@ -134,11 +140,8 @@ export function SignIn({ title = T.title, showPrice = true }: { title?: string; 
   return shell(
     <>
       <h1 className="mt-8 text-center text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [text-wrap:balance]">{confirming ? T.confirmTitle : title}</h1>
-      {confirming ? (
-        <p className="mt-2 text-center text-[15px] text-text-secondary">{T.confirmLead}</p>
-      ) : (
-        showPrice && <p className="mt-2 text-center text-[15px] text-text-secondary">{LISTING_PRICE.label}</p>
-      )}
+      {/* No price under the title: the page they came from already said it (Avi, 2026-11-28). */}
+      {confirming && <p className="mt-2 text-center text-[15px] text-text-secondary">{T.confirmLead}</p>}
       {link === "failed" && <p className="mt-4 text-center text-[14px] text-coral-dark" role="alert">{T.expired}</p>}
 
       {!confirming && (

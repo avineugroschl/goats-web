@@ -9,7 +9,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useBusinessAuth } from "@/lib/business-auth";
-import { Button, ChipGroup, Counter, Field, StepShell, inputClass } from "@/components/listing/ui";
+import { Button, ChipGroup, Counter, CountedText, Field, StepShell, inputClass } from "@/components/listing/ui";
+import { AppCourtCard } from "@/components/listing/AppCourtCard";
 import { PageLoading, SignIn } from "@/components/listing/SignIn";
 import { AddressPicker } from "@/components/listing/AddressPicker";
 import { loadListing, startCheckout, updateListing } from "@/lib/listings/status";
@@ -293,9 +294,13 @@ export default function ListPage() {
   }
 
   const kindLabel = FACILITY_KINDS.find((k) => k.id === form.kind)?.label ?? "";
-  const facts = [form.setting, `${form.hoops} ${form.hoops === 1 ? "hoop" : "hoops"}`, form.accessType, kindLabel]
-    .filter(Boolean)
-    .join(", ");
+  const lights = form.setting === "Outdoor" ? (form.hasLights ? TXT.review.lightsYes : TXT.review.lightsNo) : "";
+  const summary: Record<"where" | "court" | "details" | "photo", string> = {
+    where: [form.name, form.address].filter(Boolean).join(", "),
+    court: [kindLabel, form.setting, form.accessType, `${form.hoops} ${form.hoops === 1 ? "hoop" : "hoops"}`, lights].filter(Boolean).join(", "),
+    details: [form.condition && TXT.review.condition(form.condition), form.threePointLine && TXT.review.threePoint(form.threePointLine), form.hours, form.phone, form.bookingUrl].filter(Boolean).join(", "),
+    photo: form.description,
+  };
 
   const footer =
     id === "review" ? (
@@ -420,45 +425,39 @@ export default function ListPage() {
               </label>
             )}
           </Field>
+          <p className="-mt-3 mb-5 text-[13px] text-text-secondary">{TXT.photo.hint}</p>
           <Field label={TXT.photo.description} required error={err("description")}>
-            {(i) => (
-              <textarea
-                id={i}
-                rows={5}
-                maxLength={DESCRIPTION_MAX}
-                className={`${inputClass} h-auto resize-none py-3 leading-[1.45]`}
-                value={form.description}
-                placeholder={TXT.photo.descriptionPh}
-                onChange={(e) => set("description", e.target.value)}
-              />
-            )}
+            {(i) => <CountedText id={i} rows={6} max={DESCRIPTION_MAX} value={form.description} placeholder={TXT.photo.descriptionPh} onChange={(v) => set("description", v)} />}
           </Field>
         </div>
       )}
 
       {id === "review" && (
         <div>
-          <div className="overflow-hidden rounded-card border border-line">
-            {photo && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo.cardUrl} alt="" className="aspect-[3/2] w-full object-cover" />
-            )}
-            <div className="p-4">
-              <p className="text-[18px] font-bold leading-tight text-ink">{form.name}</p>
-              <p className="mt-1 text-[14px] text-text-secondary">{facts}</p>
-              <p className="mt-0.5 text-[14px] text-text-secondary">{form.address}</p>
-            </div>
-          </div>
+          <AppCourtCard
+            photo={photo?.cardUrl ?? null}
+            name={form.name}
+            address={form.address}
+            hoops={form.hoops}
+            setting={form.setting}
+            access={form.accessType}
+            hours={form.hours}
+          />
           <p className="mt-2 text-[13px] text-text-secondary">{TXT.review.hint}</p>
 
+          {/* Each part with what was entered, so the review is a real check
+              (Airbnb's last step), and Edit beside it. */}
           <ul className="mt-5 divide-y divide-line border-y border-line">
             {(["where", "court", "details", "photo"] as const).map((s) => (
-              <li key={s} className="flex items-center justify-between py-3">
-                <span className="text-[15px] text-ink">{TXT.review.rows[s]}</span>
+              <li key={s} className="flex items-start justify-between gap-4 py-3.5">
+                <div className="min-w-0">
+                  <p className="text-[15px] font-bold text-ink">{TXT.review.rows[s]}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[14px] leading-[1.45] text-text-secondary">{summary[s]}</p>
+                </div>
                 <button
                   type="button"
                   onClick={() => go(STEPS.indexOf(s), true)}
-                  className="rounded text-[14px] font-bold text-ink underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
+                  className="shrink-0 rounded text-[14px] font-bold text-ink underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
                 >
                   {TXT.review.edit}
                 </button>
