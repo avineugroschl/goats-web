@@ -14,7 +14,7 @@ import { HOME_COURTS } from "@/lib/site/courts";
 // shown in use. The download is the only action it pushes. See DESIGN.md.
 
 const T = SITE_TXT.home;
-const wrap = "mx-auto max-w-[1200px] px-5 sm:px-8";
+const wrap = "mx-auto max-w-[1344px] px-5 sm:px-8";
 const h2 = "text-[30px] font-bold leading-[1.1] tracking-[-0.02em] [text-wrap:balance] sm:text-[40px]";
 
 // One line icon per point, in the order of T.pitch: a bolt (spontaneous),

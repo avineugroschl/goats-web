@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.goatssportsapp.com/advertise" },
 };
 
-const wrap = "mx-auto max-w-[1200px] px-5 sm:px-8";
+const wrap = "mx-auto max-w-[1344px] px-5 sm:px-8";
 const h2 = "text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[30px]";
 
 // One line icon per item, in the order of T.whats: a trophy (tournaments,

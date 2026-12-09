@@ -45,7 +45,7 @@ page ends on its free Business Page. Copy context: `.claude/product-marketing.md
 | Tokens and the hero animation | `src/app/globals.css` (`@theme`, "Home hero") |
 
 Every public page is `bg-paper` + `SiteNav` + `Footer`, content in
-`mx-auto max-w-[1200px] px-5 sm:px-8`. The listing wizard and sign-in are
+`mx-auto max-w-[1344px] px-5 sm:px-8`. The top bar (`SiteNav`) is the exception: full width, logo at the left edge and account at the right, like AllTrails and Airbnb (Avi, 2026-12-08). The listing wizard and sign-in are
 focused screens: wordmark only, no nav.
 
 ## Top bar and account

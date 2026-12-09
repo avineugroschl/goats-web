@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.goatssportsapp.com/list-a-court" },
 };
 
-const wrap = "mx-auto max-w-[1200px] px-5 sm:px-8";
+const wrap = "mx-auto max-w-[1344px] px-5 sm:px-8";
 const h2 = "text-[30px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [text-wrap:balance] sm:text-[40px]";
 const priceLine = `${LISTING_PRICE.label}. ${T.priceNote}`;
 

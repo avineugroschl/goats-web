@@ -153,7 +153,7 @@ export function SiteNav({
             : "bg-paper shadow-[0_1px_0_var(--color-line-warm)]"
       }`}
     >
-      <nav className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-16" aria-label="Main">
+      <nav className="flex h-14 items-center justify-between gap-4 px-5 sm:px-8 lg:h-16 lg:px-10" aria-label="Main">
         {/* The crowned goat and the wordmark are one home link. */}
         <Link href="/" onClick={leave} className={`flex shrink-0 items-center gap-2 rounded-[10px] ${focus}`} aria-current={current === "home" ? "page" : undefined} aria-label="G.O.A.T.S home">
           <Image src="/app-icon.png" alt="" width={64} height={64} className="h-7 w-7 rounded-[7px] lg:h-8 lg:w-8 lg:rounded-[8px]" />

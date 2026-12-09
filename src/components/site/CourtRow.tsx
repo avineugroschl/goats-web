@@ -34,7 +34,7 @@ export function CourtRow({ title, courts, prev, next }: { title: string; courts:
     "flex h-11 w-11 items-center justify-center rounded-full border border-line-warm bg-white text-ink transition-[border-color,opacity] duration-150 hover:border-ink disabled:opacity-35 disabled:hover:border-line-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark";
 
   return (
-    <section className="mx-auto max-w-[1200px] px-5 pb-12 pt-10 sm:px-8 lg:pb-20 lg:pt-12">
+    <section className="mx-auto max-w-[1344px] px-5 pb-12 pt-10 sm:px-8 lg:pb-20 lg:pt-12">
       <div className="flex items-end justify-between gap-4">
         <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[30px]">{title}</h2>
         <div className="hidden gap-2 lg:flex">

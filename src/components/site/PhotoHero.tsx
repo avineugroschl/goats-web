@@ -34,7 +34,7 @@ export function PhotoHero({
       <Image src={src} alt={alt} fill priority sizes="100vw" className={`hero-photo -z-10 object-cover ${position}`} />
       <div className={`absolute inset-0 -z-10 ${scrim}`} aria-hidden="true" />
       {/* Same height on every landing page; `compact` for the directory. */}
-      <div className={`hero-rise mx-auto flex max-w-[1200px] flex-col items-center px-5 pt-[88px] text-center sm:px-8 lg:pt-[104px] ${compact ? "min-h-[400px] justify-end pb-10 lg:min-h-[460px] lg:pb-12" : "min-h-[540px] justify-center pb-16 lg:min-h-[min(660px,76vh)] lg:pb-20"}`}>{children}</div>
+      <div className={`hero-rise mx-auto flex max-w-[1344px] flex-col items-center px-5 pt-[88px] text-center sm:px-8 lg:pt-[104px] ${compact ? "min-h-[400px] justify-end pb-10 lg:min-h-[460px] lg:pb-12" : "min-h-[540px] justify-center pb-16 lg:min-h-[min(660px,76vh)] lg:pb-20"}`}>{children}</div>
     </section>
     </>
   );
