@@ -13,7 +13,7 @@ import { CourtForm } from "@/components/owners/CourtForm";
 import { Button } from "@/components/listing/ui";
 import { box, cardLead, cardTitle, courtStatus, useCourt } from "@/components/owners/CourtShell";
 import { Gallery } from "@/components/owners/Gallery";
-import { darkLink } from "@/components/owners/links";
+import { primaryLink } from "@/components/owners/links";
 import { OWN } from "@/lib/owners/config";
 import { ListingForm, ListingPhoto, uploadListingPhoto } from "@/lib/listings/drafts";
 import { updateListing } from "@/lib/listings/status";
@@ -126,7 +126,7 @@ export default function CourtPage() {
             <p className={`${cardLead} max-w-[40em]`}>{home.pending ? OWN.my.verifyPending : D.verifyBody}</p>
           </div>
           {!home.pending && (
-            <Link href={`/my-courts/verify?listing=${home.listing.id}`} className={`${darkLink} shrink-0`}>{OWN.my.getVerified}</Link>
+            <Link href={`/my-courts/verify?listing=${home.listing.id}`} className={`${primaryLink} shrink-0`}>{OWN.my.getVerified}</Link>
           )}
         </section>
       )}

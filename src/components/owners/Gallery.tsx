@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cardLead, cardTitle, courtStatus, useCourt } from "@/components/owners/CourtShell";
-import { darkLink } from "@/components/owners/links";
+import { primaryLink } from "@/components/owners/links";
 import { textLink } from "@/components/owners/links";
 import { OWN } from "@/lib/owners/config";
 import { GalleryPhoto, gallery, uploadGalleryPhoto } from "@/lib/owners/status";
@@ -75,7 +75,7 @@ export function Gallery() {
           <div className="mt-4 flex max-w-[640px] flex-col gap-3 rounded-[10px] border border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[15px] text-ink">{home.pending ? D.step1Pending : `${D.step1}. ${D.step1Body}`}</p>
             {!home.pending && home.listing && courtStatus(home).live && (
-              <Link href={`/my-courts/verify?listing=${home.listing.id}`} className={`${darkLink} h-10 shrink-0 px-4 text-[15px]`}>{OWN.my.getVerified}</Link>
+              <Link href={`/my-courts/verify?listing=${home.listing.id}`} className={`${primaryLink} h-10 shrink-0 px-4 text-[15px]`}>{OWN.my.getVerified}</Link>
             )}
           </div>
         )}

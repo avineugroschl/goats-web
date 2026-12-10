@@ -27,7 +27,7 @@ import { useParams, usePathname } from "next/navigation";
 import { useBusinessAuth } from "@/lib/business-auth";
 import { PageLoading, SignIn } from "@/components/listing/SignIn";
 import { SiteNav } from "@/components/site/SiteNav";
-import { darkLink, primaryLink } from "@/components/owners/links";
+import { primaryLink } from "@/components/owners/links";
 import { TXT } from "@/lib/listings/config";
 import { OWN, STATS_ENABLED, TOOLS_PRICE } from "@/lib/owners/config";
 import { listListings, listingState, shortDate } from "@/lib/listings/status";
@@ -292,7 +292,7 @@ export function UnlockSteps({ verifyOnly = false }: { verifyOnly?: boolean }) {
           </div>
         </div>
         {!home.verified && !home.pending && home.listing && live && (
-          <Link href={`/my-courts/verify?listing=${home.listing.id}`} className={`${darkLink} ${small}`}>{OWN.my.getVerified}</Link>
+          <Link href={`/my-courts/verify?listing=${home.listing.id}`} className={`${primaryLink} ${small}`}>{OWN.my.getVerified}</Link>
         )}
       </div>
       {!verifyOnly && <div className={row}>
