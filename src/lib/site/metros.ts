@@ -38,25 +38,25 @@ export const AREAS: readonly Area[] = [
   { slug: "san-diego", name: "San Diego", lat: 32.7157, lng: -117.1611, photo: "/site/courts/robb-field.jpg" }, // Robb Field
   { slug: "washington-dc", name: "Washington, D.C.", lat: 38.9072, lng: -77.0369, photo: "/site/courts/lake-waterford-park.jpg" }, // Lake Waterford Park
   { slug: "denver", name: "Denver", lat: 39.7392, lng: -104.9903, photo: "/site/courts/highland-hollows-park.jpg" }, // Highland Hollows Park
-  { slug: "boston", name: "Boston", lat: 42.3601, lng: -71.0589 },
-  { slug: "chicago", name: "Chicago", lat: 41.8781, lng: -87.6298 },
-  { slug: "detroit", name: "Detroit", lat: 42.3314, lng: -83.0458 },
-  { slug: "tampa-bay", name: "Tampa Bay", lat: 27.95, lng: -82.46 },
-  { slug: "sacramento", name: "Sacramento", lat: 38.5816, lng: -121.4944 },
-  { slug: "austin", name: "Austin", lat: 30.2672, lng: -97.7431 },
+  { slug: "boston", name: "Boston", lat: 42.3601, lng: -71.0589, photo: "/site/courts/arthur-boyson-park.jpg" }, // Arthur Boyson Park
+  { slug: "chicago", name: "Chicago", lat: 41.8781, lng: -87.6298, photo: "/site/courts/horner-park.jpg" }, // Horner Park
+  { slug: "detroit", name: "Detroit", lat: 42.3314, lng: -83.0458, photo: "/site/courts/ralph-c-wilson-park-w-d-sport-house.jpg" }, // Ralph C. Wilson Park (W.D. Sport House)
+  { slug: "tampa-bay", name: "Tampa Bay", lat: 27.95, lng: -82.46, photo: "/site/courts/lurie-park.jpg" }, // Lurie Park
+  { slug: "sacramento", name: "Sacramento", lat: 38.5816, lng: -121.4944, photo: "/site/courts/24-hour-fitness-downtown-sacramento.jpg" }, // 24 Hour Fitness Downtown Sacramento
+  { slug: "austin", name: "Austin", lat: 30.2672, lng: -97.7431, photo: "/site/courts/cat-hollow-park.jpg" }, // Cat Hollow Park
   { slug: "san-antonio", name: "San Antonio", lat: 29.4241, lng: -98.4936 },
   { slug: "minneapolis", name: "Minneapolis", lat: 44.9778, lng: -93.265, photo: "/site/courts/phelps-field-park.jpg" }, // Phelps Field Park
-  { slug: "raleigh-durham", name: "Raleigh-Durham", lat: 35.85, lng: -78.75 },
+  { slug: "raleigh-durham", name: "Raleigh-Durham", lat: 35.85, lng: -78.75, photo: "/site/courts/roberts-park.jpg" }, // Roberts Park
   { slug: "charlotte", name: "Charlotte", lat: 35.2271, lng: -80.8431 },
   { slug: "las-vegas", name: "Las Vegas", lat: 36.1699, lng: -115.1398 },
-  { slug: "des-moines", name: "Des Moines", lat: 41.5868, lng: -93.625 },
-  { slug: "st-louis", name: "St. Louis", lat: 38.627, lng: -90.1994 },
-  { slug: "indianapolis", name: "Indianapolis", lat: 39.7684, lng: -86.1581 },
+  { slug: "des-moines", name: "Des Moines", lat: 41.5868, lng: -93.625, photo: "/site/courts/columbus-park.jpg" }, // Columbus Park
+  { slug: "st-louis", name: "St. Louis", lat: 38.627, lng: -90.1994, photo: "/site/courts/tower-grove-park.jpg" }, // Tower Grove Park
+  { slug: "indianapolis", name: "Indianapolis", lat: 39.7684, lng: -86.1581, photo: "/site/courts/john-ed-park.jpg" }, // John Ed Park
   { slug: "jacksonville", name: "Jacksonville", lat: 30.3322, lng: -81.6557 },
   { slug: "nashville", name: "Nashville", lat: 36.1627, lng: -86.7816 },
   { slug: "memphis", name: "Memphis", lat: 35.1495, lng: -90.049 },
   { slug: "louisville", name: "Louisville", lat: 38.2527, lng: -85.7585 },
-  { slug: "salt-lake-city", name: "Salt Lake City", lat: 40.7608, lng: -111.891 },
+  { slug: "salt-lake-city", name: "Salt Lake City", lat: 40.7608, lng: -111.891, photo: "/site/courts/liberty-park.jpg" }, // Liberty Park
 ];
 
 export const AREA_TXT = {
