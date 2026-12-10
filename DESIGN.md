@@ -55,10 +55,9 @@ My courts, and its layout never changes: goat icon + G.O.A.T.S wordmark (one
 home link) at left; at right Browse courts, List a facility, Advertise, a teal
 "Get the app" pill, then the account. The account is always a round button at the
 far end, never a text link: signed out it is a person icon (goes to
-/my-courts to sign in); signed in it shows the account's initial; its menu holds the email, My courts and Sign out. That menu
-is the only place to sign out. Below 1024px all of it folds into "Menu".
-`overlay` (home page only) changes the bar's colours to sit on the photograph,
-never its layout. Icon 32px desktop, 28px phone, 8px gap. The wordmark is the
+/my-courts to sign in); signed in it shows the account's initial; its menu holds the email and Sign out. That menu
+is the only place to sign out. Signed in, "My courts" is its own link in the bar, before "Get the app", and the first row of the phone menu (Avi, 2026-12-09: it should not hide in the account menu). Below 1024px all of it folds into "Menu".
+The bar has two looks only (Avi, 2026-12-09: "shouldn't be changing colors so much"): clear with white type at the very top of a photo hero (`overlay`), and solid cream with the hairline from the first scroll onward and on every other page. No dark glass, no charcoal over dark sections, no see-through. The layout never changes. Icon 32px desktop, 28px phone, 8px gap. The wordmark is the
 `.wordmark` class (Syne ExtraBold, +0.05em); set only size and colour. The
 footer uses the same icon + wordmark lockup. The name is written "G.O.A.T.S",
 with the dots, everywhere a visitor reads it (Avi, 2026-11-26); never "GOATS".
@@ -119,7 +118,7 @@ specific things. All of it is an enhancement: with reduced motion or no script
 every page is complete and still.
 
 - **Top bar stays with you** (`SiteNav`): sticky everywhere; on a photo hero it
-  starts clear and turns solid once the page scrolls.
+  starts clear and turns solid cream once the page scrolls, and stays cream.
 - **Hero** (`PhotoHero`, styles in `globals.css` "Motion"): the photograph eases
   back slightly while the headline, line and buttons rise in. All three heroes
   are the same height.
@@ -146,3 +145,55 @@ during, and after the game") → three icon points (no heading, no line above)
 → dark sign-off (notification line, badges, small pun line) → footer. The
 three points must not sit directly under the court row (reads as a grid) or
 under the phones heading (reads as before/during/after).
+
+## Owner side (2026-12-09)
+
+Avi's steer after a first pass built from floating rounded cards: "you lean
+too heavily on cards... more functional and less pretty... clearer edges and
+borders and less floating stuff". My courts and the court dashboard are a WORK
+SURFACE, modelled on Stripe's dashboard, and look different from the public
+pages on purpose:
+
+- White page edge to edge; cream side rail with a firm `border-line` edge;
+  sections divided by plain rules (`card` in `CourtShell.tsx` is a ruled
+  block, not a card). No shadows. A bordered box (`box`, 10px radius) only for
+  real objects: a table, a tile row, a notice, the unlock steps.
+- **Court dashboard** (`/my-courts/c/<courtId>`, `CourtShell`): court switcher,
+  then Court / Schedule / Announcements / Notifications / Plan down the left
+  (a scrolling tab row under 1024px); current section has a teal bar at its
+  left edge. Stats is built but off (`STATS_ENABLED` in `lib/owners/config`).
+- **Court page = one plain form** (`components/owners/CourtForm.tsx`): two
+  columns of uniform 44px boxes and dropdowns, no section labels, latitude and
+  longitude boxes under the pin map, a small photo with Change photo. Avi
+  wanted it like the old admin portal, not the wizard's big choice buttons
+  (those stay in the wizard and its review step, `CourtFields.tsx`). One Save
+  in a bar that appears at the bottom when something changed.
+- The side rail is `rail` (#F1EFE9, a warm grey a step darker than the cream
+  top bar) with a `line` edge; the current section is a grey row with a teal
+  bar. Keep it neutral: the same cream as the top bar, charcoal and pale teal
+  were all tried and dropped on 2026-12-09 ("clashes", "gimmicky").
+- Sections: Court, Schedule (free once verified), Announcements, Promo,
+  Notifications (those three are venue tools), Plan.
+- Top bar, signed in: My courts is an outlined pill right of "Get the app",
+  evenly spaced with the account button, never filled, not even on its own pages.
+  Filled black, a teal tint and coral were all tried and dropped (coral: Avi,
+  "looks terrible").
+- `/list` is the same plain form as the Court page (`LIST_AS_FORM` in
+  `lib/listings/config`; false brings back the six stepped screens, kept whole).
+- Tools wording follows what Avi wrote for the old live operator dashboard
+  (Court banner, Auto-expire, Court promo, followers, Structured schedule,
+  Date-specific overrides, "Also set as court banner"), in sentence case.
+- **More photos** sit on the Court page under the cover photo, free for every
+  verified owner. Not a section of their own.
+- **Locks always show both steps** (`UnlockSteps`): 1. Get verified (free),
+  2. Add venue tools, $20 a month. Never imply verification is the only gate.
+- **Plan** holds billing plus "Remove from the app": hide (keeps paying),
+  delete the listing, or (claimed court) stop managing.
+- **My courts** is one bordered list of rows, not a tile grid.
+- **Wizard panel** is plain charcoal: step count, title, one line. No drawing.
+- **No links to the website court page and no "see it in the app" button** for
+  owners (the QR version was "comical"); no mock previews of the app.
+- Owner words: Announcement, Promo, Notifications, Schedule.
+- Stripe payment page: the goat-and-wordmark image (`public/site/goats-lockup.png`,
+  on cream; Stripe turns transparency black), product names "Court Listing" /
+  "Venue Tools" with no description, and only "Cancel any time." under the button.

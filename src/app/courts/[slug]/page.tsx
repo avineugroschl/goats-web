@@ -178,11 +178,23 @@ export default async function CourtDetailsPage({
             </a>
           )}
         </div>
+        {/* Owners claim the court here. One quiet line right under the name
+            and address (moved up from the bottom of the page, Avi 2026-12-09).
+            Not shown on a court a business listed, or one that already has a
+            verified owner. */}
+        {!(court as { listingId?: string }).listingId && !(court as { ownerAccountId?: string }).ownerAccountId && (
+          <p className="mt-3 text-[14px] text-text-secondary">
+            {OWN.courtPage.q}{" "}
+            <Link href={`/claim/${court.id}`} className="font-medium text-ink underline underline-offset-2 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">
+              {OWN.courtPage.link}
+            </Link>
+          </p>
+        )}
       </div>
 
       {/* What the app has for this court. The details themselves stay in the
           app; this says what is waiting there. */}
-      <section data-nav-dark className="mb-8 rounded-card bg-surface-dark p-6 text-white sm:p-8">
+      <section className="mb-8 rounded-card bg-surface-dark p-6 text-white sm:p-8">
         <h2 className="text-[24px] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[30px]">{C.appTitle}</h2>
         {/* Fills down the first column, then the second (Avi's order), so
             it reads 1-2-3 then 4-5-6. One column on a phone. */}
@@ -236,17 +248,6 @@ export default async function CourtDetailsPage({
         </section>
       )}
 
-      {/* Owners claim the court here (2026-11-28). Kept small and last on
-          purpose: the page is for players (Avi, 2026-11-27). Not shown on a
-          court a business listed, or one that already has a verified owner. */}
-      {!(court as { listingId?: string }).listingId && !(court as { ownerAccountId?: string }).ownerAccountId && (
-        <p className="mt-10 text-[14px] text-text-secondary">
-          {OWN.courtPage.q}{" "}
-          <Link href={`/claim/${court.id}`} className="font-medium text-ink underline underline-offset-2 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">
-            {OWN.courtPage.link}
-          </Link>
-        </p>
-      )}
     </main>
     <Footer />
     </div>

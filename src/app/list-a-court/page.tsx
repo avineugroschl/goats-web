@@ -62,7 +62,7 @@ export default function ListACourtPage() {
         </section>
 
         {/* How it works: a real sequence, so it is numbered. */}
-        <section data-nav-dark className="bg-surface-dark text-white">
+        <section className="bg-surface-dark text-white">
           <div className={`${wrap} py-14 lg:py-20`}>
             <h2 className="text-[30px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[40px]">{T.stepsTitle}</h2>
             <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10 lg:mt-12">

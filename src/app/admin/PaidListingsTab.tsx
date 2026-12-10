@@ -20,7 +20,8 @@ function stateLine(l: Listing): { text: string; cls: string } {
     case "ending": return { text: st.date ? `Cancelled, live until ${shortDate(st.date)}` : "Cancelled", cls: "text-status-pending" };
     case "pastDue": return { text: `Payment failed, comes down ${shortDate(st.date)}`, cls: "text-status-rejected" };
     case "off": return { text: "Not listed (unpaid)", cls: "text-dash-text-muted" };
-    case "removed": return { text: l.refunded ? "Removed by you, refunded" : "Removed by you", cls: "text-dash-text-muted" };
+    case "hidden": return { text: "Hidden by the owner (still paying)", cls: "text-status-pending" };
+    case "removed": return { text: l.ownerRemoved ? "Deleted by the owner" : l.refunded ? "Removed by you, refunded" : "Removed by you", cls: "text-dash-text-muted" };
     case "free": return { text: "Made free: regular court now", cls: "text-dash-text-muted" };
   }
 }

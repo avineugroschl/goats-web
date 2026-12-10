@@ -40,7 +40,7 @@ export default function VerifyPage() {
       <Panel current="mine">
         <h1 className={panelTitle}>{T.sentTitle}</h1>
         <p className={panelLead}>{T.sentLead}</p>
-        <Link className={`${primaryLink} mt-8`} href="/my-courts">{OWN.claim.mine}</Link>
+        <Link className={`${primaryLink} mt-8`} href={`/my-courts/c/${listing.courtId}`}>{T.back}</Link>
       </Panel>
     );
   }

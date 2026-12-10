@@ -9,7 +9,9 @@ export const LISTING_PRICE = {
   label: "$10 a month",
 } as const;
 
-// The "kind of place" tag. `id` is stored on the listing; `label` is shown.
+// The "kind of place" tag. No longer asked in the walkthrough (Avi,
+// 2026-12-08: not shown on the listing, and confusing). Kept so the admin tab
+// can still label listings made before then.
 export const FACILITY_KINDS = [
   { id: "rental_gym", label: "Rental gym" },
   { id: "training", label: "Training facility" },
@@ -34,8 +36,14 @@ export type ThreePointLine = (typeof THREE_POINT_LINES)[number];
 export const HOOPS_MIN = 1;
 export const HOOPS_MAX = 40;
 
+// How /list asks for a new court (Avi, 2026-12-09): true = one plain form on
+// one page, the same form as the Court page in My courts. false = the six
+// stepped screens (Airbnb style, built 2026-12-08), kept whole so the switch
+// back is this one word.
+export const LIST_AS_FORM = true;
+
 // Step order. The progress bar and Back/Next both derive from this list.
-export const STEPS = ["where", "court", "details", "photo", "review"] as const;
+export const STEPS = ["where", "contact", "court", "booking", "photo", "review"] as const;
 export type StepId = (typeof STEPS)[number];
 
 // Unfinished drafts one account can hold at a time.
@@ -44,11 +52,16 @@ export const MAX_DRAFTS = 3;
 export const TXT = {
   back: "Back",
   next: "Next",
-  // Shown above Back/Next while a step cannot continue yet.
-  needed: "Still needed:",
-  // Two or more fields: one compact summary that jumps to the first of them.
-  neededMany: (n: number) => `${n} fields need attention`,
-  neededLabels: { photo: "Photo", description: "Description" },
+  // The way out of an unfinished draft (Airbnb's host flow wording, 2026-12-08).
+  exit: "Save and exit",
+  cancelEdit: "Cancel",
+  step: (n: number, total: number) => `Step ${n} of ${total}`,
+  // The one-page form (LIST_AS_FORM).
+  form: {
+    title: "List your court",
+    lead: "It goes live in the G.O.A.T.S app as soon as you pay.",
+    saved: "Saved as you go",
+  },
   signIn: {
     title: "Sign in to list your court",
     google: "Continue with Google",
@@ -75,11 +88,13 @@ export const TXT = {
   live: {
     title: "Your court is live.",
     lead: (name: string) => `Players can see ${name} in the G.O.A.T.S app now.`,
-    see: "See its page",
+    // No link to the website's court page (Avi, 2026-12-09: it shows almost
+    // nothing). The app is where the court is; this opens the QR code on a
+    // computer and the store on a phone.
     nextTitle: "Next: get verified",
-    nextBody: "A quick call confirms you run it. Verified courts get a badge in the app and can add venue tools.",
+    nextBody: "Free. You get a verified badge on your court and custom schedule management. You can also add venue tools for $20 a month: court announcements and promos, and push notifications to followers.",
     nextLink: "Get verified",
-    mine: "Go to My courts",
+    mine: "Manage your court",
     waitingTitle: "Payment received.",
     waiting: "Your court is going live. This takes a few seconds.",
     slow: "It is taking longer than usual. Check My courts in a minute.",
@@ -90,6 +105,7 @@ export const TXT = {
     ending: (d: string) => `Live until ${d}, then it comes down`,
     pastDue: (d: string) => `Payment failed. Update your card by ${d}`,
     off: "Not listed",
+    hidden: "Hidden from the app",
     removed: "Removed",
   },
   my: {
@@ -115,11 +131,12 @@ export const TXT = {
   },
   where: {
     title: "Where is it?",
+    lead: "The name players know it by, and the exact spot on the map.",
     name: "Name",
     namePh: "What players call it",
     address: "Address",
     addressPh: "Start typing the address",
-    mapHint: "Drag the pin onto the building",
+    mapHint: "Drag the pin onto the court",
     searching: "Searching",
     noMatch: "No match. Try the street address.",
     nearbyTitle: "Is it one of these?",
@@ -132,44 +149,53 @@ export const TXT = {
     errName: "Add the name",
     errAddress: "Pick the address from the list",
   },
+  // Step order and grouping are Avi's (2026-12-08): how to reach the place,
+  // then the court itself, then the booking link by itself.
+  contact: {
+    title: "Hours and contact",
+    lead: "Who can play, when you're open and how to reach you.",
+    access: "Access",
+    hours: "Hours",
+    hoursPh: "Mon to Fri 6am to 10pm, Sat and Sun 8am to 8pm",
+    phone: "Facility phone",
+    phonePh: "(732) 555 0100",
+    errAccess: "Pick who can play here",
+    errHours: "Add the hours",
+    errPhoneFormat: "Enter a valid phone number",
+  },
   court: {
     title: "About the court",
-    kind: "Kind of place",
-    setting: "Setting",
-    access: "Access",
+    lead: "The basics players check before they come.",
     hoops: "Hoops",
+    setting: "Setting",
     lights: "Lights for night play",
     yes: "Yes",
     no: "No",
-    errKind: "Pick the kind of place",
-    errSetting: "Pick indoor or outdoor",
-    errAccess: "Pick who can play here",
-    errLights: "Pick yes or no",
-  },
-  details: {
-    title: "Court details",
     condition: "Court condition",
     threePoint: "Three-point line",
-    hours: "Hours",
-    hoursPh: "Daily 6am to 10pm",
-    phone: "Phone",
-    phonePh: "(732) 555 0100",
-    booking: "Booking link",
-    bookingPh: "https://",
+    errSetting: "Pick indoor or outdoor",
+    errLights: "Pick yes or no",
     errCondition: "Pick the condition",
     errThreePoint: "Pick the three-point line",
-    errHours: "Add the hours",
-    errPhone: "Add a phone number",
-    errPhoneFormat: "Enter a valid phone number",
-    errBooking: "Enter a valid link, starting with https://",
+  },
+  booking: {
+    title: "Booking link",
+    lead: "Only if players can book court time online.",
+    label: "Link",
+    ph: "https://",
+    info: "If players can book or pay for court time online, paste the link here. It adds a Book button to your court in the app. No online booking? Leave it empty.",
+    err: "Enter a valid link, starting with https://",
+    none: "None",
   },
   photo: {
     title: "Photo and description",
+    lead: "One good photo and a few lines in your own words.",
+    label: "Photo",
     add: "Add a photo",
     change: "Change photo",
     uploading: "Uploading",
     description: "Describe the court",
-    descriptionPh: "What it costs to play, how to book or get in, the floor and rims, parking, anything a player should know before coming.",
+    descriptionInfo: "Good things to cover: how many full courts and half courts, when games usually run, what it costs, how to book or get in, and parking.",
     hint: "A wide photo of the court works best.",
     errPhoto: "Add a photo of the court",
     errUpload: "The photo did not upload. Try again.",
@@ -177,30 +203,33 @@ export const TXT = {
   },
   review: {
     title: "Review your court",
-    hint: "This is how players see it in the app.",
+    lead: "Everything in one place. Fix anything here, then go live.",
     lightsYes: "lights",
     lightsNo: "no lights",
     condition: (c: string) => `${c} condition`,
     threePoint: (t: string) => (t === "None" ? "no three-point line" : `${t} three-point line`),
     edit: "Edit",
-    liveNote: "Live as soon as you pay. Cancel any time.",
     pay: "Pay and go live",
     paying: "Opening payment",
     save: "Save changes",
     saving: "Saving",
     errPay: "That did not work. Check each step and try again.",
     backToReview: "Back to review",
-    rows: { where: "Where", court: "About the court", details: "Court details", photo: "Photo and description" },
+    errFix: "Some details still need attention.",
   },
+  // Headings on the court sheet: every field on one page (the review step and
+  // the court's own page share it, 2026-12-09).
+  sheet: { where: "Where", contact: "Hours and contact", court: "About the court", booking: "Booking link", photo: "Photo and description" },
 } as const;
 
 export const DESCRIPTION_MAX = 400;
+export const HOURS_MAX = 400; // same limit on the server (functions/src/listings.ts)
 
 // ── Public site copy (home, facility page, advertising, nav, footer). ───────
 // DRAFT until Avi approves. Redesign of 2026-11-25: every string on the public
 // pages lives here so it can be reviewed in one place.
 export const SITE_TXT = {
-  nav: { courts: "Browse courts", list: "List a facility", advertise: "Advertise", app: "Get the app", signIn: "Sign in", signOut: "Sign out", account: "Account", mine: "My courts", menu: "Menu", close: "Close" },
+  nav: { courts: "Browse courts", list: "List a facility", advertise: "Advertise", app: "Get the app", signIn: "Sign in", signOut: "Sign out", deleteAccount: "Delete account", account: "Account", mine: "My courts", menu: "Menu", close: "Close" },
   store: {
     appStoreAlt: "Download on the App Store",
     playAlt: "Get it on Google Play",

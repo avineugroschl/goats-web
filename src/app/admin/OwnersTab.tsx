@@ -20,6 +20,8 @@ export function OwnersTab() {
   const [busy, setBusy] = useState<string | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [note, setNote] = useState<Record<string, string>>({});
+  // A reason typed before Decline goes into the owner's email (optional).
+  const [reason, setReason] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setRows((await ownerAdminList({ action: "list" })).requests);
@@ -30,7 +32,7 @@ export function OwnersTab() {
     setBusy(r.id);
     setAsking(null);
     try {
-      await ownerAdminAct({ action, requestId: r.id });
+      await ownerAdminAct({ action, requestId: r.id, ...(action === "decline" && reason[r.id]?.trim() ? { reason: reason[r.id].trim() } : {}) });
       await load();
     } catch (e) {
       setNote((n) => ({ ...n, [r.id]: (e as Error).message || "That did not work. Try again." }));
@@ -75,6 +77,13 @@ export function OwnersTab() {
                   <button className={`${btn} hover:border-teal`} disabled={busy === r.id} onClick={() => act(r, "approve")}>Approve</button>
                   <button className={btn} disabled={busy === r.id} onClick={() => act(r, "decline")}>Decline</button>
                 </div>
+                <input
+                  value={reason[r.id] ?? ""}
+                  onChange={(e) => setReason((m) => ({ ...m, [r.id]: e.target.value }))}
+                  maxLength={300}
+                  placeholder="Reason for declining (optional, goes in their email)"
+                  className="mt-2 w-full rounded-lg border border-dash-border bg-dash-bg px-3 py-2 text-xs text-white placeholder-white/30 outline-none focus:border-teal"
+                />
                 {note[r.id] && <p className="mt-2 text-xs text-status-rejected">{note[r.id]}</p>}
               </li>
             ))}

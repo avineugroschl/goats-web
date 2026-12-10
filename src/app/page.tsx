@@ -69,7 +69,7 @@ export default function Home() {
         </section>
 
         {/* Notifications and the download, together. */}
-        <section data-nav-dark className="bg-surface-dark text-white">
+        <section className="bg-surface-dark text-white">
           <div className={`${wrap} flex flex-col items-center py-16 text-center lg:py-24`} data-reveal>
             <Image src="/app-icon.png" alt={T.iconAlt} width={176} height={176} className="h-[84px] w-[84px] rounded-[20px]" />
             <h2 className={`${h2} mt-7 max-w-[16em] lg:text-[48px]`}>{T.favTitle}</h2>

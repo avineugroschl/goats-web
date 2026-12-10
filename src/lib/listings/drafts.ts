@@ -24,9 +24,10 @@ import { bizDb as db, bizStorage as storage } from "@/lib/firebase";
 import { processCourtCardImage, processCourtFullImage } from "@/lib/processImage";
 import { AccessType, CourtCondition, CourtSetting, FacilityKindId, StepId, ThreePointLine, TXT } from "./config";
 
-// Field for field what the apps' Add Court form collects, plus `kind` (the
-// "kind of place" tag). Nothing is preset except the hoop count, so every
-// choice on a paid court is one the owner actually made.
+// Field for field what the apps' Add Court form collects. Nothing is preset
+// except the hoop count, so every choice on a paid court is one the owner
+// actually made. `kind` is no longer asked (2026-12-08); it stays in the type
+// because listings made before then carry one.
 export type ListingForm = {
   name: string;
   address: string;
@@ -136,27 +137,23 @@ function looksLikeUrl(v: string) {
 // this step done": the dulled Next button, the field messages and the review
 // screen all read it. Everything the court record needs is required; only the
 // booking link is optional. The server repeats the same checks at checkout.
-// Messages that mean "filled in, but not valid" rather than "missing".
-export const FORMAT_PROBLEMS: ReadonlySet<string> = new Set([TXT.details.errPhoneFormat, TXT.details.errBooking]);
-
 export function stepProblems(step: StepId, f: ListingForm, hasPhoto: boolean): Record<string, string> {
   const p: Record<string, string> = {};
   if (step === "where") {
     if (!f.name.trim()) p.name = TXT.where.errName;
     if (!f.address.trim() || f.lat === null || f.lng === null) p.address = TXT.where.errAddress;
+  } else if (step === "contact") {
+    if (!f.accessType) p.accessType = TXT.contact.errAccess;
+    if (!f.hours.trim()) p.hours = TXT.contact.errHours;
+    // The facility phone is optional (Avi, 2026-12-08); if given it must be real.
+    if (f.phone.trim() && f.phone.replace(/\D/g, "").length < 10) p.phone = TXT.contact.errPhoneFormat;
   } else if (step === "court") {
-    if (!f.kind) p.kind = TXT.court.errKind;
     if (!f.setting) p.setting = TXT.court.errSetting;
-    if (!f.accessType) p.accessType = TXT.court.errAccess;
     if (f.setting === "Outdoor" && f.hasLights === null) p.hasLights = TXT.court.errLights;
-  } else if (step === "details") {
-    if (!f.condition) p.condition = TXT.details.errCondition;
-    if (!f.threePointLine) p.threePointLine = TXT.details.errThreePoint;
-    if (!f.hours.trim()) p.hours = TXT.details.errHours;
-    // Empty is "missing"; filled in but wrong gets its own instruction.
-    if (!f.phone.trim()) p.phone = TXT.details.errPhone;
-    else if (f.phone.replace(/\D/g, "").length < 10) p.phone = TXT.details.errPhoneFormat;
-    if (f.bookingUrl.trim() && !looksLikeUrl(f.bookingUrl.trim())) p.bookingUrl = TXT.details.errBooking;
+    if (!f.condition) p.condition = TXT.court.errCondition;
+    if (!f.threePointLine) p.threePointLine = TXT.court.errThreePoint;
+  } else if (step === "booking") {
+    if (f.bookingUrl.trim() && !looksLikeUrl(f.bookingUrl.trim())) p.bookingUrl = TXT.booking.err;
   } else if (step === "photo") {
     if (!hasPhoto) p.photo = TXT.photo.errPhoto;
     if (!f.description.trim()) p.description = TXT.photo.errDescription;

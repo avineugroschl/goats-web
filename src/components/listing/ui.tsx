@@ -5,12 +5,14 @@
 // screen in the flow looks and behaves the same.
 
 import { FocusEvent, ReactNode, useId, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { SiteNav } from "@/components/site/SiteNav";
-import { SITE_TXT } from "@/lib/listings/config";
+import { SITE_TXT, TXT } from "@/lib/listings/config";
 
 type ButtonProps = {
   children: ReactNode;
-  variant?: "primary" | "accent" | "quiet";
+  variant?: "primary" | "accent" | "quiet" | "ghost"; // ghost = outline on the dark bar
   dulled?: boolean; // looks inactive but still clickable, so a tap can show what is missing
   busy?: boolean;
   onClick?: () => void;
@@ -32,6 +34,8 @@ export function Button({
       ? "bg-teal text-ink hover:bg-teal-dark"
       : variant === "quiet"
         ? "bg-transparent text-ink border border-line hover:bg-surface-variant"
+        : variant === "ghost"
+          ? "bg-transparent text-white border border-white/30 hover:bg-white/10"
         : "bg-ink text-white hover:bg-black";
   return (
     <button
@@ -61,14 +65,14 @@ export function Field({
 }) {
   const id = useId();
   return (
-    <div className="relative scroll-mb-40 scroll-mt-6 pb-5" data-field-error={error ? "" : undefined}>
+    <div className="relative scroll-mb-40 scroll-mt-6 pb-8" data-field-error={error ? "" : undefined}>
       <label htmlFor={id} className="mb-1.5 block text-[14px] font-medium text-ink">
         {label}
         {required && <span className="ml-0.5 text-coral-dark" aria-hidden="true">*</span>}
       </label>
       {children(id)}
       {/* Reserved line: the message never moves the layout. */}
-      <p role="alert" className="absolute bottom-0 left-0 text-[13px] text-coral-dark">
+      <p role="alert" className="absolute bottom-2 left-0 text-[13px] leading-[18px] text-coral-dark">
         {error ?? ""}
       </p>
     </div>
@@ -87,10 +91,10 @@ export function ChipGroup<T extends string>({
   options: readonly { id: T; label: string }[];
   value: T | null;
   onChange: (v: T) => void;
-  columns?: 2 | 3;
+  columns?: 2 | 3 | 5; // 5 = three across on a phone, one row of five from laptop width
 }) {
   return (
-    <div role="radiogroup" className={`grid gap-2 ${columns === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+    <div role="radiogroup" className={`grid gap-2 ${columns === 5 ? "grid-cols-3 sm:grid-cols-5" : columns === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
       {options.map((o) => {
         const on = o.id === value;
         return (
@@ -100,7 +104,7 @@ export function ChipGroup<T extends string>({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.id)}
-            className={`h-12 rounded-control border px-3 text-[15px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark ${
+            className={`h-12 rounded-control border px-2 text-[15px] font-medium leading-[1.15] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark ${
               on ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink"
             }`}
           >
@@ -142,39 +146,58 @@ export function Counter({
   );
 }
 
-// The frame every walkthrough step sits in: wordmark, progress, title, the
-// step's fields, and Back/Next in the same place on every step.
+// A quiet note under a field: what is welcome there, said once.
+export function Info({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex gap-2.5 rounded-control border border-line-warm bg-paper px-3.5 py-3 text-[14px] leading-[1.45] text-text-secondary [text-wrap:pretty]">
+      <svg className="mt-[3px] h-4 w-4 shrink-0 text-ink" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" />
+        <path d="M10 9v5M10 6.2v.1" />
+      </svg>
+      <span>{children}</span>
+    </p>
+  );
+}
+
+// The frame every walkthrough step sits in (2026-12-08, after Avi found the
+// white box forced). Modelled on Airbnb's host flow: a focused full page with
+// its own top bar (logo, "Save and exit"), no box, and one bar pinned to the
+// bottom with the progress along its top edge and Back/Next in it.
 //
-// The page itself scrolls (no inner scroll box), so every field can be reached
-// and nothing is clipped. Back/Next stay pinned to the bottom of the screen;
-// the fields end with enough room to clear that bar, focused fields scroll
-// clear of it (scroll-mb on Field), and when the screen is very short (a phone
-// keyboard that shrinks the page) the bar stops pinning and sits after the
-// fields instead. `note` is the line above the buttons that says what is
-// still needed before Next will work.
+// The charcoal panel carries the step count, the title and one line saying
+// what the step is for (left half of the screen on a laptop, a band under the
+// top bar on a phone); the fields sit on the page beside or under it. It is
+// plain charcoal: the court drawing that filled in step by step was removed
+// (Avi, 2026-12-09), and there is no photo in it for now. The page itself scrolls, so
+// every step opens at its top and Back/Next never move.
 export function StepShell({
   step,
   total,
   title,
+  lead,
   children,
   footer,
-  note,
   onExit,
+  exitLabel = SITE_TXT.nav.mine,
 }: {
   step: number; // 1-based
   total: number;
   title: string;
+  lead?: string;
   children: ReactNode;
   footer: ReactNode;
-  note?: ReactNode;
   onExit?: () => void; // the way out to My courts, from any step
+  exitLabel?: string;
 }) {
-  // A field that takes focus while it sits behind the pinned bar is scrolled
-  // clear of it, with room for its message. (The browser does not do this by
-  // itself: the field counts as "in view" even when the bar covers it.)
+  // A typing field that takes focus while it sits behind the pinned bar is
+  // scrolled clear of it, with room for its message. (The browser does not do
+  // this by itself: the field counts as "in view" even when the bar covers
+  // it.) Typing fields only: moving the page under a button that is being
+  // pressed makes the press miss it.
   const bar = useRef<HTMLElement>(null);
   function clearBar(e: FocusEvent<HTMLElement>) {
     const b = bar.current;
+    if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) return;
     if (!b || getComputedStyle(b).position !== "sticky") return;
     const over = e.target.getBoundingClientRect().bottom + 32 - b.getBoundingClientRect().top;
     if (over > 0) window.scrollBy({ top: over });
@@ -182,46 +205,45 @@ export function StepShell({
 
   return (
     <div className="flex min-h-dvh flex-col bg-paper">
-      <SiteNav current="list" />
-      <div className="flex w-full flex-1 flex-col bg-white sm:mx-auto sm:my-10 sm:min-h-[600px] sm:max-w-[520px] sm:flex-none sm:rounded-card sm:border sm:border-line-warm">
-        <header className="flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-6">
-          {/* The way back to My courts from any step (the work so far is
-              saved first). Without one, the only exits were the account menu
-              and the browser's own Back. */}
-          {onExit ? (
+      {/* Same height and logo lockup as the site's top bar, so the logo does
+          not move on the way in; the links give way to the one way out. */}
+      <header className="sticky top-0 z-40 bg-paper shadow-[0_1px_0_var(--color-line-warm)]">
+        <div className="flex h-14 items-center justify-between gap-4 px-5 sm:px-8 lg:h-16 lg:px-10">
+          <Link href="/" className="flex shrink-0 items-center gap-2 rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark" aria-label="G.O.A.T.S home">
+            <Image src="/app-icon.png" alt="" width={64} height={64} className="h-7 w-7 rounded-[7px] lg:h-8 lg:w-8 lg:rounded-[8px]" />
+            <span className="wordmark text-[17px] leading-none text-ink lg:text-[20px]">G.O.A.T.S</span>
+          </Link>
+          {onExit && (
             <button
               type="button"
               onClick={onExit}
-              className="-my-2 inline-flex items-center gap-1 rounded py-2 text-[13px] font-bold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
+              className="h-10 rounded-full border border-line bg-white px-4 text-[14px] font-bold text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark"
             >
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-              </svg>
-              {SITE_TXT.nav.mine}
+              {exitLabel}
             </button>
-          ) : (
-            <span className="text-[13px] font-bold text-ink">{SITE_TXT.nav.list}</span>
           )}
-          <span className="text-[13px] text-text-secondary">
-            Step {step} of {total}
-          </span>
-        </header>
-        <div className="mx-5 mt-3 h-1 overflow-hidden rounded-full bg-surface-variant sm:mx-8" aria-hidden="true">
-          <div
-            className="h-full rounded-full bg-teal transition-[width] duration-200 ease-out motion-reduce:transition-none"
-            style={{ width: `${(step / total) * 100}%` }}
-          />
         </div>
-        <main className="flex-1 px-5 pb-10 pt-7 sm:px-8" onFocus={clearBar}>
-          <h1 className="mb-6 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{title}</h1>
-          {children}
+      </header>
+
+      <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <aside className="bg-surface-dark px-5 py-5 text-white sm:px-8 lg:sticky lg:top-[88px] lg:m-6 lg:mr-0 lg:flex lg:h-[calc(100dvh-64px-81px-48px)] lg:min-h-[420px] lg:flex-col lg:justify-center lg:self-start lg:rounded-media lg:p-14">
+          <p className="text-[13px] font-medium text-white/60 lg:text-[15px]">{TXT.step(step, total)}</p>
+          <h1 className="mt-1 font-[family-name:var(--font-headline)] text-[26px] font-extrabold leading-[1.05] [font-stretch:125%] [text-wrap:balance] lg:mt-3 lg:text-[52px]">{title}</h1>
+          {lead && <p className="mt-2 max-w-[26em] text-[15px] leading-[1.45] text-white/70 [text-wrap:pretty] lg:mt-5 lg:text-[19px]">{lead}</p>}
+        </aside>
+        <main className="flex-1 px-5 pb-12 pt-7 sm:px-8 lg:px-12 lg:pb-16 lg:pt-14" onFocus={clearBar}>
+          <div className="mx-auto w-full max-w-[540px]">{children}</div>
         </main>
-        <footer ref={bar} className="sticky bottom-0 border-t border-line-warm bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:rounded-b-card sm:px-8 [@media(max-height:520px)]:static">
-          {/* Reserved line, so the buttons never move when it fills in. */}
-          <div className="mb-2 min-h-[18px] text-[13px] leading-[18px]" aria-live="polite">{note}</div>
-          <div className="flex gap-3">{footer}</div>
-        </footer>
       </div>
+
+      <footer ref={bar} className="sticky bottom-0 z-30 bg-surface-dark [@media(max-height:520px)]:static">
+        <div className="flex gap-1" aria-hidden="true">
+          {Array.from({ length: total }, (_, i) => (
+            <span key={i} className={`h-1 flex-1 transition-colors duration-200 motion-reduce:transition-none ${i < step ? "bg-teal" : "bg-white/15"}`} />
+          ))}
+        </div>
+        <div className="flex items-center justify-between gap-3 px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 sm:px-8 lg:px-10">{footer}</div>
+      </footer>
     </div>
   );
 }
@@ -263,7 +285,7 @@ export function CountedText({
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
       />
-      <span className="pointer-events-none absolute -bottom-5 right-0 text-[12px] tabular-nums text-text-muted" aria-hidden="true">
+      <span className="pointer-events-none absolute -bottom-6 right-0 text-[12px] tabular-nums text-text-muted" aria-hidden="true">
         {value.length}/{max}
       </span>
     </div>

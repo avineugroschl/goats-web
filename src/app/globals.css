@@ -50,6 +50,9 @@
      hairline. App captures and dark sections sit on surface-dark, the
      charcoal the apps use; surface-raised is the app's lifted row on it. */
   --color-paper: #FBFAF7;
+  /* The side rail of the owner dashboard: a step darker than the top bar,
+     so the two never read as one surface (2026-12-09). */
+  --color-rail: #F1EFE9;
   --color-line-warm: #E4E0D8;
   --color-surface-raised: #262626;
   --radius-media: 28px;

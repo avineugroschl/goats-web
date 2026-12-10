@@ -67,7 +67,7 @@ const link =
 
 export default function Footer() {
   return (
-    <footer data-nav-dark className="border-t border-white/10 bg-surface-dark text-white">
+    <footer className="border-t border-white/10 bg-surface-dark text-white">
       <div className="mx-auto max-w-[1344px] px-5 py-10 sm:px-8 md:py-16">
         {/* The wordmark heads the footer, the way AllTrails does it: logo on
             its own line, link columns underneath at full width. */}

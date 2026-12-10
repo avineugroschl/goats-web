@@ -18,10 +18,13 @@ type Props = {
   lat: number | null;
   lng: number | null;
   error?: string;
+  skipNearby?: boolean; // editing a court already in the app: it would only find itself
+  inputClassName?: string; // the dashboard's plainer form passes its own box style
+  between?: React.ReactNode; // shown under the address box, above the map (the latitude / longitude boxes)
   onChange: (v: { address: string; lat: number | null; lng: number | null }) => void;
 };
 
-export function AddressPicker({ address, lat, lng, error, onChange }: Props) {
+export function AddressPicker({ address, lat, lng, error, skipNearby = false, inputClassName = inputClass, between, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [list, setList] = useState<{ placeId: string; text: string }[]>([]);
@@ -61,7 +64,7 @@ export function AddressPicker({ address, lat, lng, error, onChange }: Props) {
     try {
       const r = await resolveAddress({ placeId, token: token.current });
       typed.current = false;
-      if (r.nearby.length) {
+      if (r.nearby.length && !skipNearby) {
         setNearby(r.nearby);
         setPending({ address: r.address, lat: r.lat, lng: r.lng });
       } else {
@@ -125,7 +128,7 @@ export function AddressPicker({ address, lat, lng, error, onChange }: Props) {
           <div className="relative">
             <input
               id={id}
-              className={inputClass}
+              className={inputClassName}
               value={address}
               placeholder={T.addressPh}
               autoComplete="off"
@@ -175,6 +178,7 @@ export function AddressPicker({ address, lat, lng, error, onChange }: Props) {
           </ul>
         </div>
       )}
+      {between}
       {/* The map appears once there is a pin to move: an empty map box before
           an address is picked was dead space (2026-11-28). */}
       {lat !== null && lng !== null ? (

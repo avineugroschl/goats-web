@@ -6,6 +6,12 @@
 
 export const TOOLS_PRICE = { amount: 20, label: "$20 a month" } as const;
 
+// The Stats section is built but switched off (Avi, 2026-12-09): with today's
+// traffic most courts would show a page of zeros to someone paying for it.
+// Turn it back on here when check-ins justify it; nothing else needs changing
+// (the page, the server call and the wording are all still in place).
+export const STATS_ENABLED = false;
+
 export const ROLES = [
   { id: "Owner", label: "Owner" },
   { id: "Manager", label: "Manager" },
@@ -13,12 +19,15 @@ export const ROLES = [
 ] as const;
 export type RoleId = (typeof ROLES)[number]["id"];
 
-// How long a status line shows. Must match STATUS_DAYS in owners.ts.
-export const STATUS_DAYS = [
-  { id: "1", label: "1 day" },
-  { id: "7", label: "1 week" },
-  { id: "30", label: "1 month" },
-  { id: "90", label: "3 months" },
+// How long an announcement shows. The short choices are back from the old
+// operator dashboard (2026-12-09). Must match STATUS_FOR in owners.ts.
+export const STATUS_FOR = [
+  { id: "1h", label: "1 hour" },
+  { id: "eod", label: "End of day" },
+  { id: "1d", label: "1 day" },
+  { id: "7d", label: "1 week" },
+  { id: "30d", label: "1 month" },
+  { id: "90d", label: "3 months" },
 ] as const;
 
 export const PUSHES_PER_DAY = 2; // owners.ts PUSHES_PER_DAY
@@ -36,11 +45,11 @@ export const OWN = {
   claim: {
     signIn: "Sign in to claim this court",
     title: (name: string) => `Claim ${name}`,
-    lead: "We confirm every owner with a quick call to the venue. Once you're verified, you can update the photo, hours, phone and description.",
+    lead: "We verify every owner. Once you're verified, you can update the court's details and photos.",
     name: "Your name",
     role: "Your role",
     phone: "Phone",
-    phoneHint: "We call the venue's listed number first. This one is in case we can't reach you there.",
+    phoneHint: "In case we need to reach you.",
     note: "Anything we should know",
     notePh: "Optional",
     send: "Send request",
@@ -51,7 +60,7 @@ export const OWN = {
     errSend: "That did not send. Try again.",
     errTooMany: "You have five open requests. Wait for those before asking for more.",
     sentTitle: "Request sent",
-    sentLead: "We'll call to confirm, usually within two business days. You'll get an email once it's done.",
+    sentLead: "We'll review it, usually within two business days. You'll get an email once it's done.",
     mine: "Go to My courts",
     youOwn: "You manage this court",
     youOwnLead: "Update it any time from My courts.",
@@ -64,98 +73,152 @@ export const OWN = {
 
   verify: {
     title: "Get verified",
-    lead: (name: string) => `We'll confirm you run ${name} with a quick call. Verified courts get a badge in the app and can add venue tools.`,
+    // The pitch names the tools verification opens up, and that they are paid
+    // (Avi, 2026-12-09). More photos is left out: too small a thing to pitch.
+    lead: (name: string) => `Apply to be verified as the owner of ${name}. You get a verified badge on your court and custom schedule management. You can also add venue tools for ${TOOLS_PRICE.label}: court announcements and promos, and push notifications to followers.`,
     send: "Request verification",
+    back: "Back to your court",
     sentTitle: "Request sent",
-    sentLead: "We'll call to confirm, usually within two business days. You'll get an email once it's done.",
+    sentLead: "We'll review it, usually within two business days. You'll get an email once it's done.",
   },
 
   // My courts rows that belong to owners.
   my: {
     verified: "Verified",
     getVerified: "Get verified",
-    verifyPending: "Verification requested. We'll call to confirm.",
-    claimPending: "Claim requested. We'll call to confirm.",
+    verifyPending: "Verification requested. You'll get an email once it's done.",
+    claimPending: "Claim requested. You'll get an email once it's done.",
     claimOwned: "You manage this court",
     cancelRequest: "Cancel request",
     cancelAsk: "Cancel this request?",
     cancelYes: "Yes, cancel",
     cancelNo: "Keep it",
-    editDetails: "Edit details",
-    tools: "Venue tools",
     toolsOn: "Venue tools on",
+    toolsPastDue: (d: string) => `Venue tools payment failed. Update your card by ${d}`,
   },
 
-  // Editing a claimed court's basics.
-  edit: {
-    title: "Edit details",
-    lead: "Changes show in the app right away.",
-    photo: "Photo",
-    change: "Change photo",
-    uploading: "Uploading",
-    hours: "Hours",
-    hoursPh: "Daily 6am to 10pm",
-    phone: "Phone",
-    phonePh: "(732) 555 0100",
-    booking: "Booking link",
-    bookingPh: "https://",
-    description: "Describe the court",
-    descriptionPh: "What it costs to play, how to get in, the floor and rims, parking, anything a player should know before coming.",
+  // One court's dashboard (2026-12-09): the old operator dashboard's shape
+  // (sections down the side, a court switcher) in the site's cream theme.
+  // Words an owner reads: "Announcement" and "Promo" are the old dashboard's
+  // names for the court's status line and deal; the court fields underneath
+  // are unchanged (operatorBanner, promo).
+  dash: {
+    manage: "Manage",
+    allCourts: "All courts",
+    switchCourt: "Switch court",
+    missing: "That court is not in your account.",
+    back: "My courts",
+    nav: { court: "Court", schedule: "Schedule", stats: "Stats", announcements: "Announcements", promo: "Promo", notifications: "Notifications", plan: "Plan" },
+    claimOwned: "You manage this court",
+    freeCourt: "This court is now a free court on G.O.A.T.S. There is nothing to pay for or manage here.",
+
+    // Court
+    choose: "Choose",
+    latitude: "Latitude",
+    longitude: "Longitude",
+    indoorLit: "Indoor courts are lit",
+    bookingLabel: "Booking link (only if players can book online)",
     save: "Save changes",
     saving: "Saving",
     saved: "Saved. It's live in the app.",
-    cancel: "Cancel",
-    errHours: "Add the hours",
-    errPhone: "Enter a valid phone number",
-    errBooking: "Enter a valid link, starting with https://",
-    errDescription: "Describe the court for players",
-    errUpload: "The photo did not upload. Try again.",
+    discard: "Discard",
+    unsaved: "Unsaved changes",
+    leaveUnsaved: "Leave without saving your changes?",
+    errFix: "Some details still need attention.",
     errSave: "That did not save. Try again.",
-  },
+    errUpload: "The photo did not upload. Try again.",
+    closed: "This court is no longer listed, so its details can't be changed.",
+    verifyTitle: "Get verified",
+    verifyBody: `Free. You get a verified badge on your court and custom schedule management. You can also add venue tools for ${TOOLS_PRICE.label}: court announcements and promos, and push notifications to followers.`,
 
-  tools: {
-    title: "Venue tools",
-    // The four tools, in the IconPoints pattern used on the business pages.
-    items: [
-      { icon: "status", title: "Status line", body: "A short update at the top of your court page. Closed for an event, open run tonight, anything players should know." },
-      { icon: "deal", title: "Deals", body: "Post an offer, like a free first visit. It shows on your court page." },
-      { icon: "message", title: "Message your players", body: "Send a notification to everyone who saved your court." },
-      { icon: "stats", title: "Court stats", body: "Check-ins, your busiest times and how many players saved your court." },
-    ],
-    add: "Add venue tools",
+    // Locked sections. Two things open venue tools, and both are always
+    // shown (Avi, 2026-12-09: it must be obvious that being verified is not
+    // the only thing in the way; paying is too).
+    lockTitle: "Part of venue tools",
+    lockVerified: "For verified courts",
+    step1: "Get verified",
+    step1Body: "Free.",
+    step1Done: "Verified",
+    step1Pending: "Verification requested. You'll get an email once it's done.",
+    step2: (p: string) => `Add venue tools, ${p}`,
+    step2Body: "Court announcements and promos, and push notifications to followers. Cancel any time.",
+    step2After: "After you're verified.",
+    lockOff: "This court is not showing in the app right now, so venue tools can't be added.",
+    addTools: "Add venue tools",
     adding: "Opening payment",
-    cancelAny: "Cancel any time.",
-    notVerified: "Venue tools are for verified owners.",
-    notShowing: "This court is not showing in the app right now, so venue tools can't be added.",
     errStart: "That did not work. Try again.",
+    toolsWelcome: "Venue tools are on.",
+    about: {
+      schedule: { title: "Schedule", body: "A structured weekly schedule with date-specific overrides. Players see today's hours dynamically." },
+      stats: { title: "Stats", body: "Who is at your court right now, check-ins by day and hour, page views and how many players saved your court." },
+      announcements: { title: "Announcements", body: "A banner at the top of your court's page in the app. Use it for status updates, temporary notices, or daily messages." },
+      promo: { title: "Promo", body: "When active, your court card gets a highlighted border in the app's court list and your promo text is shown." },
+      notifications: { title: "Notifications", body: "Send push notifications to players who follow your court." },
+    },
 
-    on: (d: string) => `On. Renews ${d}`,
-    ending: (d: string) => `On until ${d}`,
-    pastDue: (d: string) => `Payment failed. Update your card by ${d}`,
-    plan: "Manage plan",
-    welcome: "Venue tools are on.",
+    // More photos (on the Court page, under the cover photo)
+    galleryTitle: "Photo gallery",
+    galleryLead: "Optional. Add as many additional photos as you like. They show in the court's gallery on the app.",
+    galleryLocked: "Verified courts can add as many photos as they like.",
+    addPhotos: "Add photos",
+    uploadingN: (n: number, of: number) => `Uploading ${n} of ${of}`,
+    removePhoto: "Remove",
+    galleryFull: "That's as many photos as a court can hold. Remove one to add another.",
+    errGallery: "Some photos did not upload. Try again.",
 
-    statsTitle: "This month",
-    hereNow: "Here now",
-    week: "Check-ins this week",
-    month: "Check-ins in 30 days",
-    saved: "Players who saved it",
-    views: "Page views in 30 days",
-    chartLabel: "Check-ins per day, last 14 days",
-    busiestTitle: "Busiest times",
-    busiestNone: "Busiest times show up after a few check-ins.",
+    // Schedule
+    schedOn: "Structured schedule",
+    schedOnBody: "When it's on, players see today's hours dynamically based on the schedule below. When it's off, they see the Hours written on your Court page.",
+    weekTitle: "Weekly schedule",
+    dayClosed: "Closed",
+    to: "to",
+    days: { monday: "Monday", tuesday: "Tuesday", wednesday: "Wednesday", thursday: "Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday" },
+    specialTitle: "Date-specific overrides",
+    specialLead: "Mark a date as closed or set custom hours. Overrides take priority over the weekly schedule.",
+    specialAdd: "Add a date",
+    specialDate: "Date",
+    specialClosed: "Closed",
+    specialHours: "Custom hours",
+    specialRemove: "Remove",
+    schedSave: "Save schedule",
+    schedSaved: "Saved. It's live in the app.",
 
-    statusTitle: "Status line",
-    statusLabel: "What players should know",
-    statusPh: "Open run tonight, 7 to 10",
-    statusFor: "Show it for",
-    statusNow: "Showing now",
-    statusUntil: (d: string) => `Until ${d}`,
-    dealLabel: "The offer",
-    dealTitle: "Deal",
-    dealPh: "First visit free",
-    dealNow: "Live now",
-    notify: "Notify players who saved your court",
+    // Stats
+    statsTitle: "Stats",
+    hereNow: (n: number) => (n === 1 ? "1 player here now" : `${n} players here now`),
+    hereNone: "No one is checked in right now",
+    anonymous: "Anonymous",
+    tiles: { today: "Today", todaySub: "check-ins", days90: "Last 90 days", days90Sub: "check-ins", views: "Page views", viewsSub: "last 90 days", viewers: "Viewers", viewersSub: "last 90 days", ratings: "Player ratings", ratingsSub: "given at this court" },
+    viewsTitle: "Page views per day",
+    viewsLead: "Each time someone opens your court in the app.",
+    checkInsTitle: "Check-ins per day",
+    checkInsLead: "Each player counts once a day. Tap a day to see its hours.",
+    dowTitle: "Average check-ins by day of the week",
+    dowLead: "Last 90 days. Tap a day to see its hours.",
+    savedTitle: "Followers",
+    hourly: "By hour",
+    hourlyAvg: "Average check-ins by hour",
+    hourlyNone: "No check-ins on this day.",
+    close: "Close",
+    ranges: [{ id: "7", label: "7D" }, { id: "30", label: "30D" }, { id: "90", label: "3M" }],
+    unitCheckIns: "check-ins",
+    unitViews: "views",
+    unitSaved: "followers",
+
+    // Announcements and promo
+    annTitle: "Court banner",
+    annLead: "This message shows at the top of your court's page in the app. Use it for status updates, temporary notices, or daily messages.",
+    annLabel: "Banner",
+    annPh: 'e.g. "Courts are wet today, indoor only" or "New nets installed!"',
+    annFor: "Auto-expire",
+    annNow: "Showing now",
+    annUntil: (d: string) => `Until ${d}`,
+    promoTitle: "Court promo",
+    promoLead: "When active, your court card gets a highlighted border in the app's court list and your promo text is shown.",
+    promoLabel: "Promo text",
+    promoPh: 'e.g. "50% off Tuesday evenings"',
+    promoNow: "Promo active",
+    notify: "Also send a notification to your followers",
     notifyNone: "No notifications left today, so this goes up quietly.",
     post: "Post",
     update: "Update",
@@ -165,18 +228,54 @@ export const OWN = {
     postedPushed: "Posted, and players were notified.",
     removed: "Taken down.",
 
-    messageTitle: "Message your players",
-    messageLabel: "Message",
-    messagePh: "Open gym moved to 8pm tonight.",
-    messageTo: (n: number) => (n === 1 ? "Goes to the 1 player who saved your court." : `Goes to the ${n} players who saved your court.`),
-    messageToNone: "Goes to every player who saves your court.",
+    // Notifications
+    noteTitle: "Send a notification",
+    noteHead: "Send push notifications to players who follow your court",
+    noteLead: "Max 2 per day. Keep it short, this goes straight to their lock screen.",
+    noteLabel: "Message",
+    notePh: 'e.g. "Open gym tonight 7-10pm!" or "New nets just installed, come check them out"',
+    noteTo: (n: number) => (n === 1 ? "1 follower" : `${n} followers`),
+    noteToAll: "Goes to players who follow your court",
+    noteLeft: (n: number) => (n === 1 ? "1 send left today" : `${n} sends left today`),
+    noteNoneLeft: (when: string) => `No sends left today. The next one opens up ${when}.`,
+    alsoAnnounce: "Also set as court banner",
     send: "Send",
     sending: "Sending",
     sent: "Sent.",
-    left: (n: number) => (n === 1 ? "1 notification left today" : `${n} notifications left today`),
-    noneLeft: (when: string) => `No notifications left today. The next one is free from ${when}.`,
+    historyTitle: "Sent notifications",
+    historyNone: "Notifications you send show up here.",
+    sentTo: (n: number) => (n === 1 ? "Sent to 1 follower" : `Sent to ${n} followers`),
+    notDelivered: "Not delivered",
     errAction: "That did not work. Try again.",
-    counter: (n: number, max: number) => `${n}/${max}`,
+
+    // Plan
+    planTitle: "Plan",
+    planListing: "Court listing",
+    planTools: "Venue tools",
+    toolsOn: (d: string) => `On. Renews ${d}`,
+    toolsOnNoDate: "On",
+    toolsEnding: (d: string) => `On until ${d}`,
+    toolsPastDue: (d: string) => `Payment failed. Update your card by ${d}`,
+    toolsOff: "Not added",
+    planFree: "Free. Claimed courts cost nothing to manage.",
+    billing: "Billing and receipts",
+
+    // Taking a court down (Plan page). A court can always come off the app,
+    // paid or not, and a listing can always be deleted.
+    removeTitle: "Remove from the app",
+    hide: "Hide from the app",
+    hideBody: "Players stop seeing it right away. You keep paying while it's hidden, and can show it again any time.",
+    show: "Show in the app",
+    showBody: "It's hidden right now. Players can't see it.",
+    del: "Delete this listing",
+    delBody: "Comes off the app for good and billing stops now. The current month isn't refunded.",
+    delAsk: "Delete it? This can't be undone.",
+    delYes: "Yes, delete",
+    delNo: "Keep it",
+    leave: "Stop managing this court",
+    leaveBody: "The court stays in the app as it is. You just won't manage it anymore, and any venue tools on it end.",
+    leaveAsk: "Stop managing it?",
+    leaveYes: "Yes, stop",
   },
 
   // Deleting a business account (2026-11-28). From the link at the bottom of

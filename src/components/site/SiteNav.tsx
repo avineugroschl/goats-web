@@ -4,13 +4,14 @@
 // walkthrough, My courts). Modelled on AllTrails: logo at left; at right the
 // links, a "Get the app" pill and the account. The layout never changes
 // between screens. It stays at the top of the screen as you scroll.
-// `overlay` only changes its colours while it sits on a hero photograph.
+// `overlay` only changes its colours at the very top of a hero photograph.
 //
 // Account: always a round button at the far end. Signed out it is a person
 // icon that goes to sign-in (/my-courts). Signed in it shows the account's
-// initial and opens a small menu: the email,
-// (the BUSINESS account, the one that owns listings; see lib/business-auth)
-// My courts, Sign out. That menu is the one place to sign out.
+// initial and opens a small menu: the email and Sign out (the BUSINESS
+// account, the one that owns listings; see lib/business-auth). That menu is
+// the one place to sign out. Signed in, "My courts" is its own link in the
+// bar (2026-12-09), not a row in that menu.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -51,43 +52,25 @@ export function SiteNav({
   const accountId = useId();
   const accountRef = useRef<HTMLDivElement>(null);
 
-  // The bar's three looks, by what is behind it right now:
-  //   photo: over a hero photograph, for as long as the photo is behind it
-  //          (clear at the very top, a dark glass once the page has moved)
-  //   dark:  charcoal while it sits over a dark section (marked data-nav-dark)
-  //   paper: the normal solid bar
-  // The layout is identical in all three.
+  // The bar has two looks only (Avi, 2026-12-09: it should not keep changing
+  // colour). Clear at the very top of a hero photograph; solid cream from the
+  // first scroll onward and on every other page. Same layout in both.
   const [scrolled, setScrolled] = useState(false);
-  const [overDark, setOverDark] = useState(false);
-  const [overHero, setOverHero] = useState(overlay);
   useEffect(() => {
     let frame = 0;
     const read = () => {
       frame = 0;
       setScrolled(window.scrollY > 24);
-      const line = 32; // a point inside the bar
-      const hero = document.querySelector("[data-hero]");
-      setOverHero(Boolean(hero) && hero!.getBoundingClientRect().bottom > 60);
-      setOverDark(
-        [...document.querySelectorAll("[data-nav-dark]")].some((el) => {
-          const b = el.getBoundingClientRect();
-          return b.top <= line && b.bottom >= line;
-        })
-      );
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(read); };
     read();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
-  const onPhoto = overlay && overHero && !menu;
-  const dark = overDark && !onPhoto && !menu;
-  const light = onPhoto || dark; // light text on a dark backdrop
+  const light = overlay && !scrolled && !menu; // white type on the photograph
 
   useEffect(() => {
     if (!menu && !account) return;
@@ -144,13 +127,7 @@ export function SiteNav({
       // The solid bar's hairline is a shadow, not a border: a transparent
       // border let the photo-state gradient show through as a dark line.
       className={`z-50 transition-[background-color,box-shadow] duration-200 ${overlay ? "fixed inset-x-0 top-0" : "sticky top-0"} ${
-        onPhoto
-          ? scrolled
-            ? "bg-black/55 backdrop-blur-md"
-            : "bg-gradient-to-b from-black/60 to-transparent"
-          : dark
-            ? "bg-surface-dark shadow-[0_1px_0_rgb(255_255_255_/_0.12)]"
-            : "bg-paper shadow-[0_1px_0_var(--color-line-warm)]"
+        light ? "bg-gradient-to-b from-black/60 to-transparent" : "bg-paper shadow-[0_1px_0_var(--color-line-warm)]"
       }`}
     >
       <nav className="flex h-14 items-center justify-between gap-4 px-5 sm:px-8 lg:h-16 lg:px-10" aria-label="Main">
@@ -168,8 +145,23 @@ export function SiteNav({
             </Link>
           ))}
           <a href="/download" onClick={getApp} className={pill}>{T.app}</a>
+          {/* Signed in, My courts is a button of its own, right of "Get the
+              app": always a plain outline, never filled (Avi, 2026-12-09), so
+              the teal pill stays the bar's one filled action and it never
+              looks like the black account button. Tried and dropped the same
+              day (2026-12-09): filled black, a teal tint, and coral. */}
+          {signedIn && (
+            <Link
+              href="/my-courts"
+              onClick={leave}
+              aria-current={current === "mine" ? "page" : undefined}
+              className={`-ml-4 inline-flex h-10 items-center rounded-full border px-4 text-[15px] font-bold transition-colors duration-150 ${light ? "border-white/70 text-white hover:bg-white/15" : "border-ink/70 text-ink hover:border-ink hover:bg-ink/[0.06] aria-[current=page]:border-ink"} ${focus}`}
+            >
+              {T.mine}
+            </Link>
+          )}
           {/* Fixed-width slot so the bar does not shift when the account loads. */}
-          <div ref={accountRef} className="relative flex w-10 justify-end">
+          <div ref={accountRef} className={`relative flex w-10 justify-end ${signedIn ? "-ml-4" : ""}`}>
             {loading ? null : signedIn ? (
               <>
                 <button
@@ -185,8 +177,10 @@ export function SiteNav({
                 </button>
                 <div id={accountId} role="menu" hidden={!account} className="absolute right-0 top-full mt-2 w-[260px] rounded-card border border-line-warm bg-white p-2 shadow-[0_16px_40px_-12px_rgba(26,26,26,0.3)]">
                   <p className="truncate px-3 pb-2 pt-1.5 text-[13px] text-text-secondary">{email}</p>
-                  <Link role="menuitem" href="/my-courts" onClick={leave} className={rowLink} aria-current={current === "mine" ? "page" : undefined}>{T.mine}</Link>
                   <button role="menuitem" type="button" onClick={out} className={rowLink}>{T.signOut}</button>
+                  {/* The one way to delete a business account lives with the
+                      account, not loose on My courts (Avi, 2026-12-09). */}
+                  <Link role="menuitem" href="/my-courts/delete" onClick={leave} className={`${rowLink} mt-1 min-h-10 border-t border-line-warm text-[14px] font-normal text-text-secondary`}>{T.deleteAccount}</Link>
                 </div>
               </>
             ) : (
@@ -224,6 +218,9 @@ export function SiteNav({
       </nav>
 
       <div id={panelId} hidden={!menu} className="absolute inset-x-0 top-full border-b border-line-warm bg-paper px-2 pb-3 pt-1 shadow-[0_12px_24px_-16px_rgba(26,26,26,0.35)] lg:hidden">
+        {signedIn && (
+          <Link href="/my-courts" onClick={leave} className={rowLink} aria-current={current === "mine" ? "page" : undefined}>{T.mine}</Link>
+        )}
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} onClick={leave} className={rowLink} aria-current={current === l.page ? "page" : undefined}>
             {l.label}
@@ -234,8 +231,8 @@ export function SiteNav({
           {signedIn ? (
             <>
               <p className="truncate px-3 pb-1 pt-2 text-[13px] text-text-secondary">{email}</p>
-              <Link href="/my-courts" onClick={leave} className={rowLink} aria-current={current === "mine" ? "page" : undefined}>{T.mine}</Link>
               <button type="button" onClick={out} className={rowLink}>{T.signOut}</button>
+              <Link href="/my-courts/delete" onClick={leave} className={`${rowLink} text-[14px] font-normal text-text-secondary`}>{T.deleteAccount}</Link>
             </>
           ) : (
             <Link href="/my-courts" onClick={leave} className={rowLink}>{T.signIn}</Link>

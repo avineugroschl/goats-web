@@ -18,6 +18,8 @@ export type Listing = {
   photo: ListingPhoto;
   courtId: string;
   admin: null | "removed" | "free";
+  hidden?: boolean; // the owner's own switch: off the app, billing untouched
+  ownerRemoved?: boolean; // the owner deleted it; never shown again
   refunded?: boolean;
   nearby: { id: string; name: string; meters: number }[];
   stripe: {
@@ -42,7 +44,7 @@ export async function loadListing(id: string): Promise<Listing | null> {
 
 export async function listListings(uid: string): Promise<Listing[]> {
   const snap = await getDocs(query(collection(bizDb, COL), where("ownerId", "==", uid)));
-  return snap.docs.map((d) => fromDoc(d.id, d.data())).sort((a, b) => a.form.name.localeCompare(b.form.name));
+  return snap.docs.map((d) => fromDoc(d.id, d.data())).filter((l) => !l.ownerRemoved).sort((a, b) => a.form.name.localeCompare(b.form.name));
 }
 
 export async function listAllListings(): Promise<Listing[]> {
@@ -55,17 +57,20 @@ export type ListingState =
   | { kind: "ending"; date: Date | null }
   | { kind: "pastDue"; date: Date }
   | { kind: "off" }
+  | { kind: "hidden" } // paid for, but the owner has it off the app
   | { kind: "removed" }
   | { kind: "free" };
 
 // The display form of the server's one visibility rule (`courtShouldBeLive`
 // in functions/src/listings.ts). Derived from the Stripe mirror every time it
 // is shown; never stored. Change the two together.
-export function listingState(l: Pick<Listing, "admin" | "stripe">, nowMs: number): ListingState {
+export function listingState(l: Pick<Listing, "admin" | "stripe" | "hidden">, nowMs: number): ListingState {
   if (l.admin === "removed") return { kind: "removed" };
   if (l.admin === "free") return { kind: "free" };
   const s = l.stripe;
   const end = s.currentPeriodEnd ? new Date(s.currentPeriodEnd) : null;
+  const paid = s.status === "active" || s.status === "trialing" || (s.status === "past_due" && Boolean(s.pastDueSince) && nowMs < (s.pastDueSince ?? 0) + GRACE_MS);
+  if (l.hidden && paid) return { kind: "hidden" };
   if (s.status === "active" || s.status === "trialing") {
     return s.cancelAtPeriodEnd ? { kind: "ending", date: end } : { kind: "live", date: end };
   }
@@ -91,5 +96,6 @@ export const resolveAddress = call<{ placeId: string; token: string }, { address
 export const startCheckout = call<{ listingId: string }, { url: string }>("listingCheckout");
 export const openPortal = call<Record<string, never>, { url: string }>("listingPortal");
 export const updateListing = call<{ listingId: string; form: ListingForm; photo: ListingPhoto }, { ok: boolean }>("listingUpdate");
+export const ownerListingAction = call<{ listingId: string; action: "hide" | "show" | "delete"; confirm?: true }, { ok: boolean }>("listingOwnerAction");
 export const adminListingAction = call<{ listingId: string; action: "remove" | "free" | "verify" | "unverify" }, { ok: boolean; refunded?: boolean; refundByHand?: boolean }>("listingAdmin", "player");
 export const sendAdInquiry = call<{ name: string; email: string; message: string }, { ok: boolean }>("advertiseInquiry", "player");
