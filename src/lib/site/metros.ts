@@ -45,7 +45,7 @@ export const AREAS: readonly Area[] = [
   { slug: "sacramento", name: "Sacramento", lat: 38.5816, lng: -121.4944 },
   { slug: "austin", name: "Austin", lat: 30.2672, lng: -97.7431 },
   { slug: "san-antonio", name: "San Antonio", lat: 29.4241, lng: -98.4936 },
-  { slug: "minneapolis", name: "Minneapolis", lat: 44.9778, lng: -93.265 },
+  { slug: "minneapolis", name: "Minneapolis", lat: 44.9778, lng: -93.265, photo: "/site/courts/phelps-field-park.jpg" }, // Phelps Field Park
   { slug: "raleigh-durham", name: "Raleigh-Durham", lat: 35.85, lng: -78.75 },
   { slug: "charlotte", name: "Charlotte", lat: 35.2271, lng: -80.8431 },
   { slug: "las-vegas", name: "Las Vegas", lat: 36.1699, lng: -115.1398 },
