@@ -58,7 +58,7 @@ export default async function BasketballCourtsIndex() {
   return (
     <div className="bg-paper">
     <SiteNav current="courts" />
-    <main className="mx-auto min-h-screen max-w-[1120px] px-5 py-8 sm:px-8 lg:py-12">
+    <main className="mx-auto min-h-screen max-w-[1344px] px-5 py-8 sm:px-8 lg:py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -68,7 +68,7 @@ export default async function BasketballCourtsIndex() {
 
       <h1 className="mb-8 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[44px]">{T.indexTitle}</h1>
 
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {tiles.map((t, i) => (
           <li key={t.slug}>
             <Link

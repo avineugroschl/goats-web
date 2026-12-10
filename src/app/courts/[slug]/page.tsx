@@ -150,7 +150,7 @@ export default async function CourtDetailsPage({
   return (
     <div className="bg-paper">
     <SiteNav current="courts" />
-    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-12">
+    <main className="mx-auto min-h-screen max-w-[1344px] px-5 py-8 sm:px-8 lg:py-12">
       {/* Structured data for search engines */}
       <script
         type="application/ld+json"
@@ -232,7 +232,7 @@ export default async function CourtDetailsPage({
       {nearby.length > 0 && (
         <section className="mb-8">
           <h2 className="text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-ink sm:text-[26px]">{C.nearbyTitle}</h2>
-          <ul className="mt-2 divide-y divide-line-warm border-b border-line-warm">
+          <ul className="mt-2 grid lg:grid-cols-2 lg:gap-x-12 [&>li]:border-b [&>li]:border-line-warm">
             {nearby.map((n) => (
               <li key={n.id}>
                 <Link href={courtPath(n)} className="group flex items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">

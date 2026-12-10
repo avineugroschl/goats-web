@@ -40,7 +40,9 @@ export const DESCRIPTION_MAX = 1000;
 
 export const OWN = {
   // The small line at the bottom of a court page.
-  courtPage: { q: "Own this place?", link: "Claim this court" },
+  // Not "Own this place?": too narrow, since managers and staff claim courts
+  // too (Avi, 2026-12-09).
+  courtPage: { q: "Do you run this court?", link: "Claim it" },
 
   claim: {
     signIn: "Sign in to claim this court",

@@ -263,7 +263,7 @@ export default function CourtsPage() {
         />
       </div>
     </PhotoHero>
-    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-10">
+    <main className="mx-auto min-h-screen max-w-[1344px] px-5 py-8 sm:px-8 lg:py-10">
       {/* Get the app: the list has names and addresses; the app has the rest.
           Sits above the list header so the header stays attached to the
           list it controls (Avi, 2026-11-26). */}
@@ -394,7 +394,7 @@ export default function CourtsPage() {
       ) : (
         <>
           {/* The nearest few, as a plain list. More only when asked for. */}
-          <ul className="divide-y divide-line-warm border-y border-line-warm">
+          <ul className="border-t border-line-warm grid lg:grid-cols-2 lg:gap-x-12 [&>li]:border-b [&>li]:border-line-warm">
             {filtered.slice(0, shown).map((court) => (
               <li key={court.id}>
                 <CourtCard court={court} userLocation={userLocation} />

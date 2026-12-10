@@ -172,7 +172,7 @@ export default function MyCourtsPage() {
   return (
     <div className="min-h-dvh bg-white">
       <SiteNav current="mine" />
-      <main className="mx-auto max-w-[1040px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
+      <main className="mx-auto max-w-[1344px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
         {/* Add a court sits right beside the title (as "Add listing" does on
             the Lshana Haba'ah site), in black so it is not one more teal
             button competing with the rows' own actions. */}

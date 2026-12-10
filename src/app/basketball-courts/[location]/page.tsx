@@ -138,7 +138,7 @@ export default async function LocationHubPage({
   return (
     <div className="bg-paper">
     <SiteNav current="courts" />
-    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-12">
+    <main className="mx-auto min-h-screen max-w-[1344px] px-5 py-8 sm:px-8 lg:py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(g)) }}
@@ -168,7 +168,7 @@ export default async function LocationHubPage({
       {/* Get the app CTA */}
       <GetAppCta className="mb-8" />
 
-      <div className="flex flex-col gap-3">
+      <div className="grid gap-3 lg:grid-cols-2">
         {g.courts.map((court) => (
           <Link
             key={court.id}
@@ -207,7 +207,7 @@ function AreaView({ area }: { area: AreaPage }) {
   return (
     <div className="bg-paper">
     <SiteNav current="courts" />
-    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-12">
+    <main className="mx-auto min-h-screen max-w-[1344px] px-5 py-8 sm:px-8 lg:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <BackButton fallback="/basketball-courts" label="Back" className="mb-6 text-sm" />
@@ -230,7 +230,7 @@ function AreaView({ area }: { area: AreaPage }) {
               {area.by === "state" ? US_STATE_NAMES[g.title] ?? g.title : g.title}
             </h2>
           )}
-          <ul className={`divide-y divide-line-warm border-b border-line-warm ${g.title ? "mt-2" : "border-t"}`}>
+          <ul className={`grid lg:grid-cols-2 lg:gap-x-12 [&>li]:border-b [&>li]:border-line-warm ${g.title ? "mt-2" : "border-t border-line-warm"}`}>
             {g.courts.map((c) => (
               <li key={c.id}>
                 <Link href={courtPath(c)} className="group block py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">
