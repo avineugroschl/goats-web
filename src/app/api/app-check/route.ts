@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAdminApp, getAdminDb } from "@/lib/firebase-admin";
+import { getAdminDb } from "@/lib/firebase-admin";
 
 // The website's pass to the database (2026-12-14).
 //
@@ -19,13 +19,13 @@ import { getAdminApp, getAdminDb } from "@/lib/firebase-admin";
 export const dynamic = "force-dynamic";
 
 const APP_ID = "1:107746273734:web:1f60c66f2f3c476c5c6ac7"; // the web app in src/lib/firebase.ts
+const PROJECT = "goat-db";
 const TTL_MS = 30 * 60 * 1000; // the shortest App Check allows
 const no = (status: number) => new NextResponse(null, { status, headers: { "Cache-Control": "private, no-store" } });
 
 export async function POST(req: Request) {
-  const app = await getAdminApp();
   const db = await getAdminDb();
-  if (!app || !db) return no(503);
+  if (!db) return no(503);
   let idToken = "";
   try {
     idToken = String((await req.json())?.idToken ?? "");
@@ -34,10 +34,16 @@ export async function POST(req: Request) {
   }
   if (!idToken || idToken.length > 4096) return no(400);
 
-  const { getAuth } = await import("firebase-admin/auth");
+  // The sign-in is checked here directly (Google's public keys), not through
+  // firebase-admin's auth module: that module cannot load on Vercel.
+  const jose = await import("jose");
   let who: { uid: string; email?: string; email_verified?: boolean; firebase?: { tenant?: string; sign_in_provider?: string } };
   try {
-    who = await getAuth(app).verifyIdToken(idToken);
+    const { payload } = await jose.jwtVerify(idToken, signInKeys(jose), {
+      issuer: `https://securetoken.google.com/${PROJECT}`, audience: PROJECT, algorithms: ["RS256"],
+    });
+    if (!payload.sub) throw new Error("no subject");
+    who = { ...(payload as object), uid: payload.sub };
   } catch {
     return no(401);
   }
@@ -66,15 +72,68 @@ export async function POST(req: Request) {
     return no(403);
   }
 
-  const { getAppCheck } = await import("firebase-admin/app-check");
   try {
-    const t = await getAppCheck(app).createToken(APP_ID, { ttlMillis: TTL_MS });
+    const token = await mintPass(jose);
     return NextResponse.json(
-      { token: t.token, expireTimeMillis: Date.now() + t.ttlMillis },
+      { token, expireTimeMillis: Date.now() + TTL_MS - 60_000 },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (e) {
     console.error("app-check token failed:", e);
     return no(500);
   }
+}
+
+type Jose = typeof import("jose");
+let keys: ReturnType<Jose["createRemoteJWKSet"]> | undefined;
+function signInKeys(jose: Jose) {
+  return (keys ??= jose.createRemoteJWKSet(
+    new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
+  ));
+}
+
+function serviceAccount(): { client_email: string; private_key: string } {
+  const c = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT ?? "{}");
+  return { client_email: String(c.client_email), private_key: String(c.private_key).replace(/\\n/g, "\n") };
+}
+
+let access: { token: string; until: number } | undefined;
+/** A Google access token for the service account (kept for most of its hour). */
+async function accessToken(jose: Jose): Promise<string> {
+  if (access && access.until > Date.now()) return access.token;
+  const sa = serviceAccount();
+  const now = Math.floor(Date.now() / 1000);
+  const assertion = await new jose.SignJWT({ scope: "https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/cloud-platform" })
+    .setProtectedHeader({ alg: "RS256", typ: "JWT" })
+    .setIssuer(sa.client_email).setAudience("https://oauth2.googleapis.com/token").setIssuedAt(now).setExpirationTime(now + 3600)
+    .sign(await jose.importPKCS8(sa.private_key, "RS256"));
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
+  });
+  if (!r.ok) throw new Error(`access token ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const j = (await r.json()) as { access_token: string; expires_in: number };
+  access = { token: j.access_token, until: Date.now() + (j.expires_in - 300) * 1000 };
+  return access.token;
+}
+
+/** The App Check pass itself: a signed request exchanged with Google (what
+ *  firebase-admin's createToken does). */
+async function mintPass(jose: Jose): Promise<string> {
+  const sa = serviceAccount();
+  const now = Math.floor(Date.now() / 1000);
+  const customToken = await new jose.SignJWT({ app_id: APP_ID, ttl: `${TTL_MS / 1000}s` })
+    .setProtectedHeader({ alg: "RS256", typ: "JWT" })
+    .setIssuer(sa.client_email).setSubject(sa.client_email)
+    .setAudience("https://firebaseappcheck.googleapis.com/google.firebase.appcheck.v1.TokenExchangeService")
+    .setIssuedAt(now).setExpirationTime(now + 300)
+    .sign(await jose.importPKCS8(sa.private_key, "RS256"));
+  const r = await fetch(`https://firebaseappcheck.googleapis.com/v1/projects/${PROJECT}/apps/${APP_ID}:exchangeCustomToken`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${await accessToken(jose)}` },
+    body: JSON.stringify({ customToken, limitedUse: false }),
+  });
+  if (!r.ok) throw new Error(`exchange ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  return ((await r.json()) as { token: string }).token;
 }
