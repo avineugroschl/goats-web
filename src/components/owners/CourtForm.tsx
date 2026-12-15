@@ -125,10 +125,10 @@ export function CourtForm({ form, set, setAddress, photo, uploading, uploadFaile
           between={
             <div className="grid gap-x-5 sm:grid-cols-2">
               <F label={D.latitude}>
-                <Coord value={form.lat} min={-90} max={90} onChange={(n) => form.lng !== null && setAddress({ address: form.address, lat: n, lng: form.lng })} />
+                <Coord value={form.lat} min={18} max={72} onChange={(n) => form.lng !== null && setAddress({ address: form.address, lat: n, lng: form.lng })} />
               </F>
               <F label={D.longitude}>
-                <Coord value={form.lng} min={-180} max={180} onChange={(n) => form.lat !== null && setAddress({ address: form.address, lat: form.lat, lng: n })} />
+                <Coord value={form.lng} min={-180} max={-66} onChange={(n) => form.lat !== null && setAddress({ address: form.address, lat: form.lat, lng: n })} />
               </F>
             </div>
           }

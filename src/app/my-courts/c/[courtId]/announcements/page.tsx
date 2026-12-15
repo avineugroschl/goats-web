@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { NotifyBox, useAction } from "@/components/owners/useAction";
 import { Button, ChipGroup, CountedText, Field } from "@/components/listing/ui";
-import { Locked, card, cardLead, cardTitle, useCourt, useOpen } from "@/components/owners/CourtShell";
+import { LoadFailed, Locked, card, cardLead, cardTitle, useCourt, useOpen } from "@/components/owners/CourtShell";
 import { OWN, STATUS_FOR, STATUS_MAX } from "@/lib/owners/config";
 import { shortDate } from "@/lib/listings/status";
 import { ToolsPage, loadToolsPage, setTools } from "@/lib/owners/status";
@@ -21,7 +21,8 @@ export default function AnnouncementsPage() {
   const [page, setPage] = useState<ToolsPage | null>(null);
   const [welcome, setWelcome] = useState(false);
   const courtId = home.courtId;
-  const load = useCallback(() => loadToolsPage({ courtId }).then(setPage).catch(() => null), [courtId]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const load = useCallback(() => { setLoadFailed(false); return loadToolsPage({ courtId }).then(setPage).catch(() => setLoadFailed(true)); }, [courtId]);
 
   // Back from Stripe (?on=1) the payment webhook can land a moment after the
   // browser does: look again for a few seconds before showing "locked".
@@ -42,6 +43,7 @@ export default function AnnouncementsPage() {
   }, [open, load, reload]);
 
   if (!open) return <Locked section="announcements" />;
+  if (!page && loadFailed) return <LoadFailed onRetry={load} />;
   if (!page) return <div className="h-64 animate-pulse rounded-[10px] bg-surface-variant" aria-hidden="true" />;
   const left = page.pushesLeft ?? 0;
 

@@ -90,7 +90,7 @@ export async function generateMetadata({
 
 function buildJsonLd(court: Court, area: { slug: string; name: string } | null) {
   const canonical = `${SITE}${courtPath(court)}`;
-  const hasGeo = court.latitude !== 0 && court.longitude !== 0;
+  const hasGeo = Boolean(court.latitude) && Boolean(court.longitude);
 
   const place: Record<string, unknown> = {
     "@type": "SportsActivityLocation",
@@ -166,7 +166,7 @@ export default async function CourtDetailsPage({
         <h1 className="mb-2 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[44px]">{court.name}</h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <p className="text-text-secondary">{court.address}</p>
-          {court.latitude !== 0 && court.longitude !== 0 && (
+          {Boolean(court.latitude) && Boolean(court.longitude) && (
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${court.latitude},${court.longitude}`}
               target="_blank"
@@ -185,7 +185,7 @@ export default async function CourtDetailsPage({
         {!(court as { listingId?: string }).listingId && !(court as { ownerAccountId?: string }).ownerAccountId && (
           <p className="mt-3 text-[14px] text-text-secondary">
             {OWN.courtPage.q}{" "}
-            <Link href={`/claim/${court.id}`} className="font-medium text-ink underline underline-offset-2 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">
+            <Link href={`/claim/${court.id}`} rel="nofollow" className="font-medium text-ink underline underline-offset-2 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">
               {OWN.courtPage.link}
             </Link>
           </p>
@@ -222,7 +222,7 @@ export default async function CourtDetailsPage({
       {/* Where it is. Below the app block and kept small: a satellite view
           as the first big thing made the page read like a map scraper
           (Avi, 2026-11-26). */}
-      {court.latitude !== 0 && court.longitude !== 0 && (
+      {Boolean(court.latitude) && Boolean(court.longitude) && (
         <div className="mb-8">
           <CourtMap lat={court.latitude} lng={court.longitude} label={court.name} />
         </div>

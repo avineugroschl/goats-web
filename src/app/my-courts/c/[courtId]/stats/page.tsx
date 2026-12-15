@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Locked, box, card, cardLead, cardTitle, useCourt, useOpen } from "@/components/owners/CourtShell";
-import { OWN } from "@/lib/owners/config";
+import { OWN, STATS_ENABLED } from "@/lib/owners/config";
 import { CourtStats, loadStats } from "@/lib/owners/status";
 
 const D = OWN.dash;
@@ -75,6 +75,11 @@ function Head({ title, lead, children }: { title: string; lead?: string; childre
 }
 
 export default function StatsPage() {
+  // Switched off (STATS_ENABLED): the page is not reachable by typing its URL.
+  return STATS_ENABLED ? <StatsOn /> : null;
+}
+
+function StatsOn() {
   const { home } = useCourt();
   const open = useOpen("stats");
   const [s, setS] = useState<CourtStats | null>(null);

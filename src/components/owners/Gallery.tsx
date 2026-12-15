@@ -33,6 +33,8 @@ export function Gallery() {
 
   async function upload(files: File[]) {
     if (!files.length) return;
+    const cut = files.length > 20; // the server takes 20 per go
+    files = files.slice(0, 20);
     setNote(null);
     const done: { url: string; storagePath: string }[] = [];
     let failed = false;
@@ -45,6 +47,7 @@ export function Gallery() {
         const r = await gallery({ courtId, action: "add", photos: done });
         setPhotos(r.photos);
         if (r.full) setNote(D.galleryFull);
+        else if (cut) setNote(D.galleryBatch);
       }
     } catch {
       failed = true;
@@ -87,7 +90,7 @@ export function Gallery() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.url} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-[8px] border border-line object-cover" />
                 {p.mine && (
-                  <button type="button" className={`${textLink} mt-1 min-h-9 font-medium text-text-secondary`} onClick={async () => setPhotos((await gallery({ courtId, action: "remove", photoId: p.id }).catch(() => ({ photos }))).photos)}>
+                  <button type="button" className={`${textLink} mt-1 min-h-9 font-medium text-text-secondary`} onClick={() => gallery({ courtId, action: "remove", photoId: p.id }).then((r) => setPhotos(r.photos)).catch(() => setNote(D.errAction))}>
                     {D.removePhoto}
                   </button>
                 )}

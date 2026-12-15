@@ -50,6 +50,7 @@ export const OWN = {
     lead: "We verify every owner. Once you're verified, you can update the court's details and photos.",
     name: "Your name",
     role: "Your role",
+    email: "Email",
     phone: "Phone",
     phoneHint: "In case we need to reach you.",
     note: "Anything we should know",
@@ -58,6 +59,7 @@ export const OWN = {
     sending: "Sending",
     errName: "Add your name",
     errRole: "Pick your role",
+    errEmail: "Enter a valid email address",
     errPhone: "Enter a valid phone number",
     errSend: "That did not send. Try again.",
     errTooMany: "You have five open requests. Wait for those before asking for more.",
@@ -109,6 +111,8 @@ export const OWN = {
     allCourts: "All courts",
     switchCourt: "Switch court",
     missing: "That court is not in your account.",
+    loadFailed: "This did not load. Check your connection and try again.",
+    retry: "Try again",
     back: "My courts",
     nav: { court: "Court", schedule: "Schedule", stats: "Stats", announcements: "Announcements", promo: "Promo", notifications: "Notifications", plan: "Plan" },
     claimOwned: "You manage this court",
@@ -166,6 +170,8 @@ export const OWN = {
     uploadingN: (n: number, of: number) => `Uploading ${n} of ${of}`,
     removePhoto: "Remove",
     galleryFull: "That's as many photos as a court can hold. Remove one to add another.",
+    galleryBatch: "Only the first 20 were added. Add the rest in another go.",
+    schedTimes: "Add an opening and a closing time for every open day.",
     errGallery: "Some photos did not upload. Try again.",
 
     // Schedule
@@ -233,7 +239,7 @@ export const OWN = {
     // Notifications
     noteTitle: "Send a notification",
     noteHead: "Send push notifications to players who follow your court",
-    noteLead: "Max 2 per day. Keep it short, this goes straight to their lock screen.",
+    noteLead: `Max ${PUSHES_PER_DAY} per day. Keep it short, this goes straight to their lock screen.`,
     noteLabel: "Message",
     notePh: 'e.g. "Open gym tonight 7-10pm!" or "New nets just installed, come check them out"',
     noteTo: (n: number) => (n === 1 ? "1 follower" : `${n} followers`),
@@ -259,6 +265,10 @@ export const OWN = {
     toolsEnding: (d: string) => `On until ${d}`,
     toolsPastDue: (d: string) => `Payment failed. Update your card by ${d}`,
     toolsOff: "Not added",
+    // Shown only while venue tools are on (2026-12-14).
+    toolsWithListing: "Venue tools end when the listing does, and you aren't charged for them again.",
+    hideTools: "Venue tools keep billing while it's hidden. Cancel them above if you don't want that.",
+    delTools: "Venue tools end too.",
     planFree: "Free. Claimed courts cost nothing to manage.",
     billing: "Billing and receipts",
 

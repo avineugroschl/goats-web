@@ -3,6 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 
 export const metadata = {
+  alternates: { canonical: "https://www.goatssportsapp.com/privacy" },
   title: "Privacy Policy",
 };
 
@@ -13,7 +14,7 @@ export default function PrivacyPolicy() {
 
       <article className="mx-auto max-w-3xl px-6 py-12 sm:px-12">
         <h1 className="font-display mb-2 text-3xl font-extrabold text-white sm:text-4xl">Privacy Policy</h1>
-        <p className="mb-12 text-sm text-white/30">Last updated: May 19, 2026</p>
+        <p className="mb-12 text-sm text-white/30">Last updated: December 14, 2026</p>
 
         <div className="space-y-10 text-sm leading-relaxed text-white/60">
           <Section title="1. Introduction">
@@ -42,13 +43,33 @@ export default function PrivacyPolicy() {
             </ul>
           </Section>
 
+          <Section title="2A. Business Accounts (Court Listings and Claims)">
+            <p className="mb-3">
+              Facilities use the website through a business account, which is separate from any player account in
+              the app. For business accounts we collect:
+            </p>
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li><span className="text-white/80">Account Information:</span> The email address you sign in with (through Google or an emailed sign-in link).</li>
+              <li><span className="text-white/80">Verification Details:</span> When you ask to claim a court or to be verified, your name, role, email address, phone number and any note you add. We use these only to confirm that you run the facility, which may include calling the facility&apos;s publicly listed number.</li>
+              <li><span className="text-white/80">Court Content:</span> The details, photos, schedule, announcements and promos you publish. These are shown publicly in the app and on the website.</li>
+              <li><span className="text-white/80">Payment Information:</span> Processed by Stripe. We keep a customer reference and the status of your subscription, not your card number. Stripe&apos;s privacy policy applies to payment data.</li>
+              <li><span className="text-white/80">Advertising Inquiries:</span> The name, email address and message you send through the advertising form, used to reply to you.</li>
+            </ul>
+            <p className="mt-3">
+              You can delete a business account from the account menu on the website. Your listings come off the app,
+              billing stops, and the personal details on your requests are cleared. Stripe keeps its own records of
+              past invoices as the law requires.
+            </p>
+          </Section>
+
           <Section title="3. How We Use Your Information">
             <ul className="list-disc space-y-1.5 pl-5">
               <li>To provide court check-in/check-out functionality</li>
               <li>To show nearby basketball courts and active players</li>
               <li>To enable the player rating system</li>
               <li>To deliver push notifications about court activity and operator announcements</li>
-              <li>To process operator subscription payments via Stripe</li>
+              <li>To process operator, court listing and venue tools payments via Stripe</li>
+              <li>To confirm that a person asking to manage a court runs that facility</li>
               <li>To verify Golden G.O.A.T. subscription status and unlock premium features for subscribers</li>
               <li>To enable court management features for operators</li>
               <li>To moderate content, investigate reports, and enforce our Terms of Service, including reviewing chat messages, comments, photos, and other user-submitted content</li>

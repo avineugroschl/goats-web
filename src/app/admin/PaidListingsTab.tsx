@@ -44,8 +44,9 @@ export function PaidListingsTab() {
     setVerified(Object.fromEntries(pairs));
   }, []);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
-    load().catch(() => setRows([]));
+    load().catch(() => setLoadFailed(true));
   }, [load]);
 
   async function run(l: Listing, action: "remove" | "free" | "verify" | "unverify") {
@@ -67,6 +68,7 @@ export function PaidListingsTab() {
     }
   }
 
+  if (!rows && loadFailed) return <p className="text-sm text-red-400">Paid listings did not load. Refresh the page.</p>;
   if (!rows) return <p className="text-sm text-dash-text-muted">Loading paid listings...</p>;
   if (rows.length === 0) return <p className="text-sm text-dash-text-muted">No paid listings yet.</p>;
 
@@ -89,7 +91,7 @@ export function PaidListingsTab() {
               </p>
               <p className="truncate text-xs text-white/50">{l.form.address}</p>
               <p className="mt-0.5 text-xs text-white/50">
-                {kind}, {l.form.setting}, {l.form.hoops} hoops, {l.form.accessType}. Listed by {l.ownerEmail || l.ownerId}
+                {[kind, l.form.setting, `${l.form.hoops} hoops`, l.form.accessType].filter(Boolean).join(", ")}. Listed by {l.ownerEmail || l.ownerId}
               </p>
               {l.nearby.length > 0 && (
                 <p className="mt-0.5 text-xs text-status-pending">

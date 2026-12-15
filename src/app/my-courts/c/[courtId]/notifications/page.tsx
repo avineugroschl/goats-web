@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button, CountedText, Field } from "@/components/listing/ui";
-import { Locked, card, cardLead, cardTitle, useCourt, useOpen } from "@/components/owners/CourtShell";
+import { LoadFailed, Locked, card, cardLead, cardTitle, useCourt, useOpen } from "@/components/owners/CourtShell";
 import { MESSAGE_MAX, OWN } from "@/lib/owners/config";
 import { ToolsPage, loadToolsPage, messagePlayers } from "@/lib/owners/status";
 import { useAction } from "@/components/owners/useAction";
@@ -20,7 +20,8 @@ export default function NotificationsPage() {
   const [text, setText] = useState("");
   const [also, setAlso] = useState(false);
   const courtId = home.courtId;
-  const load = useCallback(() => loadToolsPage({ courtId }).then(setPage).catch(() => null), [courtId]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const load = useCallback(() => { setLoadFailed(false); return loadToolsPage({ courtId }).then(setPage).catch(() => setLoadFailed(true)); }, [courtId]);
   const a = useAction(load);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export default function NotificationsPage() {
   }, [open, load]);
 
   if (!open) return <Locked section="notifications" />;
+  if (!page && loadFailed) return <LoadFailed onRetry={load} />;
   if (!page) return <div className="h-64 animate-pulse rounded-[10px] bg-surface-variant" aria-hidden="true" />;
 
   const left = page.pushesLeft ?? 0;

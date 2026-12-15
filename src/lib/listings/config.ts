@@ -121,6 +121,7 @@ export const TXT = {
     add: "Add a court",
     untitled: "Untitled court",
     draft: (step: number, total: number) => `Draft, step ${step} of ${total}`,
+    draftPlain: "Draft",
     resume: "Continue",
     remove: "Delete",
     removeAsk: "Delete this draft?",
@@ -229,7 +230,7 @@ export const HOURS_MAX = 400; // same limit on the server (functions/src/listing
 // DRAFT until Avi approves. Redesign of 2026-11-25: every string on the public
 // pages lives here so it can be reviewed in one place.
 export const SITE_TXT = {
-  nav: { courts: "Browse courts", list: "List a facility", advertise: "Advertise", app: "Get the app", signIn: "Sign in", signOut: "Sign out", deleteAccount: "Delete account", account: "Account", mine: "My courts", menu: "Menu", close: "Close" },
+  nav: { courts: "Browse courts", list: "List a facility", advertise: "Advertise", app: "Get the app", signIn: "Sign in", bizSignIn: "Business sign in", signOut: "Sign out", deleteAccount: "Delete account", account: "Account", mine: "My courts", menu: "Menu", close: "Close" },
   store: {
     appStoreAlt: "Download on the App Store",
     playAlt: "Get it on Google Play",
@@ -306,7 +307,7 @@ export const SITE_TXT = {
   footer: {
     players: "Players",
     business: "Business",
-    list: "List a facility \u00b7 $10/month",
+    list: `List a facility \u00b7 $${LISTING_PRICE.amount}/month`,
     advertise: "Advertise on G.O.A.T.S",
     legal: "Legal",
     areas: "Courts by area",
@@ -317,7 +318,7 @@ export const SITE_TXT = {
   },
   list: {
     metaTitle: "List your facility",
-    metaDescription: "List your gym or training facility on G.O.A.T.S, the app basketball players use to find a place to play. $10 a month, cancel any time.",
+    metaDescription: `List your gym or training facility on G.O.A.T.S, the app basketball players use to find a place to play. ${LISTING_PRICE.label}, cancel any time.`,
     // Avi's hero (2026-11-27): two short lines, no subtext, then the button.
     h1: "List your gym. Get more players.",
     // The card under the hero: what a listing does, in the Nextdoor icon-item
@@ -347,7 +348,7 @@ export const SITE_TXT = {
       { q: "Do I need the app to list?", a: "No. You list and manage your gym right here on the website." },
       { q: "Can I change it later?", a: "Yes. Edit the details or the photo any time from My courts." },
       { q: "Can I cancel?", a: "Any time, from My courts. Your gym stays up until the end of the month you paid for." },
-      { q: "What if I have more than one location?", a: "List each one. It’s $10 a month for each." },
+      { q: "What if I have more than one location?", a: `List each one. It’s ${LISTING_PRICE.label} for each.` },
     ],
   },
   ad: {

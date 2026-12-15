@@ -21,10 +21,10 @@ import { GoogleAuthProvider, sendSignInLinkToEmail, signInWithPopup } from "fire
 import { BUSINESS_READY, USING_EMULATORS, bizAuth } from "@/lib/firebase";
 import { rememberLinkEmail, useBusinessAuth } from "@/lib/business-auth";
 import { TXT } from "@/lib/listings/config";
+import { validEmail } from "@/lib/validate";
 import { Button, Field, inputClass } from "./ui";
 
 const T = TXT.signIn;
-const validEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v.trim());
 
 export function SignIn({ title = T.title }: { title?: string }) {
   const { link, finishLink, dismissLink } = useBusinessAuth();

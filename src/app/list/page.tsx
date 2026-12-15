@@ -24,6 +24,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CourtForm } from "@/components/owners/CourtForm";
 import { LIST_AS_FORM, STEPS, TXT } from "@/lib/listings/config";
+import { useBackFromAway } from "@/components/owners/CourtShell";
 import {
   EMPTY_FORM,
   ListingForm,
@@ -51,6 +52,7 @@ export default function ListPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadFailed, setUploadFailed] = useState(false);
   const [sending, setSending] = useState(false);
+  useBackFromAway(() => setSending(false));
   const [sendFailed, setSendFailed] = useState(false);
   const dirty = useRef(false);
   const router = useRouter();

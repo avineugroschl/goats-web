@@ -22,6 +22,7 @@ import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 // the business connection (see lib/firebase.ts).
 import { bizDb as db, bizStorage as storage } from "@/lib/firebase";
 import { processCourtCardImage, processCourtFullImage } from "@/lib/processImage";
+import { validPhone } from "@/lib/validate";
 import { AccessType, CourtCondition, CourtSetting, FacilityKindId, StepId, ThreePointLine, TXT } from "./config";
 
 // Field for field what the apps' Add Court form collects. Nothing is preset
@@ -118,8 +119,8 @@ export async function uploadListingPhoto(uid: string, draftId: string, file: Fil
   const stamp = Date.now();
   const cardRef = ref(storage, `listing_photos/${uid}/${draftId}_${stamp}_card.webp`);
   const fullRef = ref(storage, `listing_photos/${uid}/${draftId}_${stamp}_full.webp`);
-  const meta = { contentType: "image/webp" };
-  await Promise.all([uploadBytes(cardRef, card, meta), uploadBytes(fullRef, full, meta)]);
+  const meta = (b: Blob) => ({ contentType: b.type || "image/webp" });
+  await Promise.all([uploadBytes(cardRef, card, meta(card)), uploadBytes(fullRef, full, meta(full))]);
   const [cardUrl, fullUrl] = await Promise.all([getDownloadURL(cardRef), getDownloadURL(fullRef)]);
   return { cardUrl, fullUrl };
 }
@@ -146,7 +147,7 @@ export function stepProblems(step: StepId, f: ListingForm, hasPhoto: boolean): R
     if (!f.accessType) p.accessType = TXT.contact.errAccess;
     if (!f.hours.trim()) p.hours = TXT.contact.errHours;
     // The facility phone is optional (Avi, 2026-12-08); if given it must be real.
-    if (f.phone.trim() && f.phone.replace(/\D/g, "").length < 10) p.phone = TXT.contact.errPhoneFormat;
+    if (f.phone.trim() && !validPhone(f.phone)) p.phone = TXT.contact.errPhoneFormat;
   } else if (step === "court") {
     if (!f.setting) p.setting = TXT.court.errSetting;
     if (f.setting === "Outdoor" && f.hasLights === null) p.hasLights = TXT.court.errLights;

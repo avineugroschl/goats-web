@@ -61,7 +61,27 @@ interface NewCourtFormData {
   description: string;
 }
 
+// New operator sign-ups are CLOSED (2026-12-14). The paid listing flow
+// (/list-a-court) replaces this portal, and an open sign-up here was a way
+// for anyone to make an account that could read the database. Existing
+// operators still sign in at /operator. Flip to reopen.
+const SIGNUPS_OPEN = false;
+
 export default function OperatorSignup() {
+  if (SIGNUPS_OPEN) return <OperatorSignupOpen />;
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-surface-dark px-6 text-center">
+      <div className="max-w-md">
+        <h1 className="font-display text-2xl font-bold text-white">Operator sign-ups have moved</h1>
+        <p className="mt-3 text-white/60">Facilities now join G.O.A.T.S by listing or claiming their court.</p>
+        <Link href="/list-a-court" className="mt-6 inline-block rounded-full bg-coral px-6 py-3 font-display text-sm font-bold text-white hover:bg-coral-dark">List your facility</Link>
+        <p className="mt-6 text-sm text-white/40">Already an operator? <Link href="/operator" className="text-coral hover:underline">Sign in</Link></p>
+      </div>
+    </div>
+  );
+}
+
+function OperatorSignupOpen() {
   const router = useRouter();
   const { user, profile, loading, refreshProfile } = useAuth();
   const [step, setStep] = useState<Step>("account");

@@ -5,14 +5,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { doc, getDoc } from "firebase/firestore";
-import { bizDb } from "@/lib/firebase";
 import { useBusinessAuth } from "@/lib/business-auth";
 import { PageLoading, SignIn } from "@/components/listing/SignIn";
 import { Panel, panelLead, panelTitle } from "@/components/listing/ui";
 import { ContactForm } from "@/components/owners/ContactForm";
 import { OWN } from "@/lib/owners/config";
-import { listMyRequests, requestClaim } from "@/lib/owners/status";
+import { courtsBrief, listMyRequests, requestClaim } from "@/lib/owners/status";
 import { primaryLink, quietLink } from "@/components/owners/links";
 
 const T = OWN.claim;
@@ -27,15 +25,14 @@ export function ClaimFlow({ court }: { court: { id: string; name: string; addres
     if (!signedIn || !user) return;
     let gone = false;
     (async () => {
-      const [snap, mine] = await Promise.all([
-        getDoc(doc(bizDb, "courts", court.id)).catch(() => null),
+      const [brief, mine] = await Promise.all([
+        courtsBrief({ courtId: court.id }).then((r) => r.courts[court.id]).catch(() => undefined),
         listMyRequests(user.uid).catch(() => []),
       ]);
       if (gone) return;
-      const owner = snap?.get("ownerAccountId");
-      if (owner === user.uid) return setWhere("mine");
-      if (owner) return setWhere("taken");
-      if (snap?.get("listingId")) return setWhere("listed");
+      if (brief?.mine) return setWhere("mine");
+      if (brief?.taken) return setWhere("taken");
+      if (brief?.listed) return setWhere("listed");
       if (mine.some((r) => r.courtId === court.id && r.status === "pending")) return setWhere("pending");
       setWhere("form");
     })();
@@ -74,6 +71,7 @@ export function ClaimFlow({ court }: { court: { id: string; name: string; addres
       {court.address && <p className="mt-1 text-[15px] text-text-secondary">{court.address}</p>}
       <p className={`${panelLead} mt-4`}>{T.lead}</p>
       <ContactForm
+        initialEmail={user?.email ?? ""}
         submitLabel={T.send}
         onSubmit={async (c) => {
           try {

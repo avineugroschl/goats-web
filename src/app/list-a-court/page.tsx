@@ -3,9 +3,8 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import { IconPoints } from "@/components/site/IconPoints";
 import { PhotoHero, heroH1 } from "@/components/site/PhotoHero";
-import { MineLink } from "@/components/site/MineLink";
 import { Reveal } from "@/components/site/Reveal";
-import { primaryLink, textLink } from "@/components/site/styles";
+import { primaryLink } from "@/components/site/styles";
 import { LISTING_PRICE, SITE_TXT } from "@/lib/listings/config";
 
 // Facility listing page. Modelled on Nextdoor's "Create your Business Page"
@@ -22,6 +21,7 @@ export const metadata: Metadata = {
   title: T.metaTitle,
   description: T.metaDescription,
   alternates: { canonical: "https://www.goatssportsapp.com/list-a-court" },
+  openGraph: { title: T.metaTitle, description: T.metaDescription, url: "https://www.goatssportsapp.com/list-a-court", images: [{ url: "/site/og.jpg", width: 1200, height: 630, alt: "Pickup basketball at an outdoor court" }] },
 };
 
 const wrap = "mx-auto max-w-[1344px] px-5 sm:px-8";
@@ -97,16 +97,13 @@ export default function ListACourtPage() {
           </div>
         </section>
 
-        {/* Closing action: the same button as the hero. "My courts" sits
-            beside it for owners who are already signed in. */}
+        {/* Closing action: the same button as the hero. No "My courts" link
+            here (Avi, 2026-12-14); it is in the top bar and the footer. */}
         <section data-reveal>
           <div className={`${wrap} flex flex-col items-center py-16 text-center lg:py-24`}>
             <h2 className={`${h2} lg:text-[48px]`}>{T.closeTitle}</h2>
             <p className="mt-3 text-[18px] text-text-secondary [text-wrap:balance]">{priceLine}</p>
-            <div className="mt-7 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
-              <Link href="/list" className={`${primaryLink} h-14 px-8 text-[17px]`}>{T.cta}</Link>
-              <MineLink className={`${textLink} text-[15px]`} />
-            </div>
+            <Link href="/list" className={`${primaryLink} mt-7 h-14 px-8 text-[17px]`}>{T.cta}</Link>
           </div>
         </section>
       </main>

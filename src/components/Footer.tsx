@@ -86,7 +86,7 @@ export default function Footer() {
                     <Link href={l.href} className={`${link} whitespace-nowrap`}>{l.label}</Link>
                   </li>
                 ))}
-                {/* My courts appears only for someone signed in. */}
+                {/* "My courts" when signed in, "Business sign in" when not. */}
                 {c.title === T.business && <MineLink as="li" className={`${link} whitespace-nowrap`} />}
               </ul>
             </nav>

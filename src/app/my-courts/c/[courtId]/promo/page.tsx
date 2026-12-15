@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button, Field, inputClass } from "@/components/listing/ui";
-import { Locked, card, cardLead, cardTitle, useCourt, useOpen } from "@/components/owners/CourtShell";
+import { LoadFailed, Locked, card, cardLead, cardTitle, useCourt, useOpen } from "@/components/owners/CourtShell";
 import { NotifyBox, useAction } from "@/components/owners/useAction";
 import { DEAL_MAX, OWN } from "@/lib/owners/config";
 import { ToolsPage, loadToolsPage, setTools } from "@/lib/owners/status";
@@ -20,12 +20,14 @@ export default function PromoPage() {
   const open = useOpen("promo");
   const [page, setPage] = useState<ToolsPage | null>(null);
   const courtId = home.courtId;
-  const load = useCallback(() => loadToolsPage({ courtId }).then(setPage).catch(() => null), [courtId]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const load = useCallback(() => { setLoadFailed(false); return loadToolsPage({ courtId }).then(setPage).catch(() => setLoadFailed(true)); }, [courtId]);
   useEffect(() => {
     if (open) load();
   }, [open, load]);
 
   if (!open) return <Locked section="promo" />;
+  if (!page && loadFailed) return <LoadFailed onRetry={load} />;
   if (!page) return <div className="h-48 animate-pulse rounded-[10px] bg-surface-variant" aria-hidden="true" />;
   return <Promo courtId={courtId} now={page.deal ?? null} left={page.pushesLeft ?? 0} onDone={load} />;
 }

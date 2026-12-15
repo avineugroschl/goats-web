@@ -41,12 +41,14 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://www.goatssportsapp.com",
     siteName: "G.O.A.T.S - Pickup Basketball",
+    images: [{ url: "/site/og.jpg", width: 1200, height: 630, alt: "Pickup basketball at an outdoor court" }],
     title: "G.O.A.T.S - Find Pickup Basketball Courts Near You",
     description:
       "Find pickup basketball courts near you and see who's checked in at them right now. Free on iPhone and Android.",
   },
   twitter: {
     card: "summary_large_image",
+    images: ["/site/og.jpg"],
     title: "G.O.A.T.S - Find Pickup Basketball Courts Near You",
     description:
       "Find pickup basketball courts near you and see who's checked in at them right now. Free on iPhone and Android.",
@@ -54,9 +56,6 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-  },
-  alternates: {
-    canonical: "https://www.goatssportsapp.com",
   },
 };
 

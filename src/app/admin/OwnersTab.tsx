@@ -26,7 +26,8 @@ export function OwnersTab() {
   const load = useCallback(async () => {
     setRows((await ownerAdminList({ action: "list" })).requests);
   }, []);
-  useEffect(() => { load().catch(() => setRows([])); }, [load]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => { load().catch(() => setLoadFailed(true)); }, [load]);
 
   async function act(r: AdminOwnerRow, action: "approve" | "decline" | "remove") {
     setBusy(r.id);
@@ -41,6 +42,7 @@ export function OwnersTab() {
     }
   }
 
+  if (!rows && loadFailed) return <p className="text-sm text-red-400">Owners did not load. Refresh the page.</p>;
   if (!rows) return <p className="text-sm text-dash-text-muted">Loading owners...</p>;
   const pending = rows.filter((r) => r.status === "pending");
   const owners = rows.filter((r) => r.status === "approved");
@@ -55,7 +57,7 @@ export function OwnersTab() {
       </p>
       <p className="truncate text-xs text-white/50">{r.courtAddress}</p>
       <p className="mt-1 text-xs text-white/70">
-        {r.contactName} ({r.role}) · {r.phone} · {r.ownerEmail}
+        {r.contactName} ({r.role}) · {r.phone} · {r.contactEmail && r.contactEmail !== r.ownerEmail ? `${r.contactEmail} (signed in as ${r.ownerEmail})` : r.ownerEmail}
       </p>
       {r.note && <p className="mt-1 text-xs text-white/60">&ldquo;{r.note}&rdquo;</p>}
     </>

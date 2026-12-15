@@ -93,12 +93,21 @@ export function CourtShell({ children }: { children: React.ReactNode }) {
   const signedIn = Boolean(user && !user.isAnonymous);
   const { courtId } = useParams<{ courtId: string }>();
   const pathname = usePathname() ?? "";
-  const [home, setHome] = useState<CourtHome | "missing" | null>(null);
+  const [home, setHome] = useState<CourtHome | "missing" | "failed" | null>(null);
 
   const reload = useCallback(async () => {
-    const h = await loadCourtHome({ courtId }).catch(() => null);
-    setHome(h ?? "missing");
-    return h;
+    try {
+      const h = await loadCourtHome({ courtId });
+      setHome(h);
+      return h;
+    } catch (e) {
+      // "Not yours" is final. Anything else (network, a slow start) keeps the
+      // page that was showing, or offers a retry (2026-12-14).
+      const code = String((e as { code?: string })?.code ?? "");
+      const gone = code.includes("permission-denied") || code.includes("not-found");
+      setHome((was) => (gone ? "missing" : was && was !== "missing" && was !== "failed" ? was : "failed"));
+      return null;
+    }
   }, [courtId]);
   useEffect(() => {
     if (!signedIn) return;
@@ -111,13 +120,15 @@ export function CourtShell({ children }: { children: React.ReactNode }) {
   if (!home) return <PageLoading />;
 
   const base = `/my-courts/c/${courtId}`;
-  if (home === "missing") {
+  if (home === "missing" || home === "failed") {
     return (
       <div className="min-h-dvh bg-paper">
         <SiteNav current="mine" />
         <main className="mx-auto max-w-[1344px] px-5 pb-20 pt-6 sm:px-8">
-          <p className="text-[16px] text-text-secondary">{D.missing}</p>
-          <Link href="/my-courts" className={`${primaryLink} mt-6`}>{D.back}</Link>
+          <p className="text-[16px] text-text-secondary">{home === "failed" ? D.loadFailed : D.missing}</p>
+          {home === "failed"
+            ? <button type="button" className={`${primaryLink} mt-6`} onClick={() => { setHome(null); reload(); }}>{D.retry}</button>
+            : <Link href="/my-courts?all=1" className={`${primaryLink} mt-6`}>{D.back}</Link>}
         </main>
       </div>
     );
@@ -149,7 +160,7 @@ export function CourtShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <CourtContext.Provider value={{ home, uid: user.uid, reload: async () => { const h = await reload(); return h; } }}>
+    <CourtContext.Provider value={{ home, uid: user.uid, reload }}>
       <div className="min-h-dvh bg-white">
         <SiteNav current="mine" />
         <div className="lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
@@ -264,6 +275,7 @@ export function UnlockSteps({ verifyOnly = false }: { verifyOnly?: boolean }) {
   const [failed, setFailed] = useState(false);
   const live = courtStatus(home).live;
 
+  useBackFromAway(() => setBusy(false));
   async function add() {
     setBusy(true);
     setFailed(false);
@@ -316,6 +328,28 @@ export function UnlockSteps({ verifyOnly = false }: { verifyOnly?: boolean }) {
  * What a venue-tools section shows while it is not open to this account:
  * what it is, and the two steps that open it. Returns null when open.
  */
+/** A section's own data did not load: say so and offer another go. */
+export function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div>
+      <p role="alert" className="text-[15px] text-text-secondary">{D.loadFailed}</p>
+      <button type="button" className={`${primaryLink} mt-5`} onClick={onRetry}>{D.retry}</button>
+    </div>
+  );
+}
+
+/** Back from Stripe with the browser's Back button, the page can return
+ *  exactly as it was left, "Opening payment" and all. Runs `reset` then. */
+export function useBackFromAway(reset: () => void) {
+  const fn = useRef(reset);
+  fn.current = reset;
+  useEffect(() => {
+    const on = (e: PageTransitionEvent) => { if (e.persisted) fn.current(); };
+    window.addEventListener("pageshow", on);
+    return () => window.removeEventListener("pageshow", on);
+  }, []);
+}
+
 export function Locked({ section }: { section: keyof typeof D.about }) {
   const { home } = useCourt();
   const needs = ALL_SECTIONS.find((s) => s.id === section)!.needs;

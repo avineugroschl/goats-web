@@ -107,7 +107,11 @@ export default function CourtPage() {
     try {
       if (home.listing) await updateListing({ listingId: home.listing.id, form, photo });
       else await updateOwnedCourt({ courtId: home.courtId, form, photo });
-      await reload();
+      const h = await reload();
+      if (h) {
+        setForm(toForm(h.form));
+        setPhoto(h.photo.cardUrl ? h.photo : null);
+      }
       setTried(false);
       setResult("saved");
     } catch {

@@ -1,7 +1,7 @@
 import { initializeApp, getApps } from "firebase/app";
 import {
   initializeAppCheck,
-  ReCaptchaEnterpriseProvider,
+  CustomProvider,
 } from "firebase/app-check";
 import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
 import {
@@ -45,15 +45,31 @@ const recaptchaSiteKey =
   process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY ||
   "6LcJfYEtAAAAADldKp0PbFN3KUfufd1-Vw90dTOl";
 if (typeof window !== "undefined" && recaptchaSiteKey && !USING_EMULATORS) {
-  if (process.env.NEXT_PUBLIC_APPCHECK_DEBUG_TOKEN) {
-    (
-      self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string }
-    ).FIREBASE_APPCHECK_DEBUG_TOKEN =
-      process.env.NEXT_PUBLIC_APPCHECK_DEBUG_TOKEN;
-  }
-  initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
-    isTokenAutoRefreshEnabled: true,
+  // No debug token here: a debug token in a public setting would be a pass
+  // for anyone who read the page source.
+  initializeAppCheck(app, { provider: serverPass(() => auth), isTokenAutoRefreshEnabled: false });
+}
+
+// Where the site's database pass comes from (2026-12-14). It used to be a bot
+// check any visitor passed, so anyone could read the database from this
+// site's browser console with a hand-made account. Now the site's server
+// issues the pass (api/app-check), and only to the admin, old-portal
+// operators and confirmed business accounts. A signed-out visitor never asks.
+function serverPass(getAuthFor: () => Auth) {
+  return new CustomProvider({
+    getToken: async () => {
+      const a = getAuthFor();
+      await a.authStateReady();
+      const user = a.currentUser;
+      if (!user) throw new Error("No database pass while signed out");
+      const r = await fetch("/api/app-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: await user.getIdToken() }),
+      });
+      if (!r.ok) throw new Error(`No database pass for this account (${r.status})`);
+      return (await r.json()) as { token: string; expireTimeMillis: number };
+    },
   });
 }
 
@@ -80,10 +96,7 @@ export const BUSINESS_READY = Boolean(BUSINESS_TENANT_ID);
 const bizApp = getApps().find((a) => a.name === "business") ?? initializeApp(firebaseConfig, "business");
 if (typeof window !== "undefined" && recaptchaSiteKey && !USING_EMULATORS) {
   try {
-    initializeAppCheck(bizApp, {
-      provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
-      isTokenAutoRefreshEnabled: true,
-    });
+    initializeAppCheck(bizApp, { provider: serverPass(() => bizAuth), isTokenAutoRefreshEnabled: false });
   } catch {
     // already set up for this app (dev hot reload)
   }

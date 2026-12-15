@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { QrModal } from "@/components/site/QrModal";
 import { APP_CONFIG, getDeviceType, buildStoreUrl } from "@/lib/app-config";
 import { trackStoreClick } from "@/lib/analytics";
@@ -31,10 +32,11 @@ export default function GetAppCta({ className }: { className?: string }) {
       <div
         className={`flex flex-col gap-4 rounded-card bg-surface-dark p-5 text-white sm:flex-row sm:items-center ${className ?? ""}`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/app-icon.png"
           alt="G.O.A.T.S"
+          width={48}
+          height={48}
           className="h-12 w-12 flex-shrink-0 rounded-xl"
         />
         {/* Heading plus one line of subtext. Tried as a single line on

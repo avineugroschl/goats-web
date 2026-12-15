@@ -50,6 +50,7 @@ export default function VerifyPage() {
       <p className={`${panelLead} mt-3`}>{T.lead(listing.form.name)}</p>
       <ContactForm
         initialPhone={listing.form.phone}
+        initialEmail={user?.email ?? ""}
         submitLabel={T.send}
         onSubmit={async (c) => {
           try {

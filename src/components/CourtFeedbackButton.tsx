@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 
 const MAX_MESSAGE = 2000;
 const MAX_EMAIL = 200;
@@ -58,21 +56,20 @@ export default function CourtFeedbackButton({
     setSubmitting(true);
     setError("");
     try {
-      await addDoc(collection(db, "court_feedback"), {
-        courtId,
-        courtName,
-        courtSlug,
-        message: trimmed.slice(0, MAX_MESSAGE),
-        email: email.trim().slice(0, MAX_EMAIL),
-        status: "new",
-        createdAt: serverTimestamp(),
-        userAgent:
-          typeof navigator !== "undefined"
-            ? navigator.userAgent.slice(0, 300)
-            : "",
-        pageUrl:
-          typeof window !== "undefined" ? window.location.href : "",
+      // Sent to the site's own server, which saves it (api/feedback).
+      const r = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courtId,
+          courtName,
+          courtSlug,
+          message: trimmed.slice(0, MAX_MESSAGE),
+          email: email.trim().slice(0, MAX_EMAIL),
+          pageUrl: typeof window !== "undefined" ? window.location.href : "",
+        }),
       });
+      if (!r.ok) throw new Error("feedback not saved");
       setDone(true);
     } catch {
       setError("Something went wrong. Please try again.");
@@ -98,12 +95,15 @@ export default function CourtFeedbackButton({
           onClick={close}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Court feedback"
             className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={close}
-              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-black/5 hover:text-text-primary"
+              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-black/5 hover:text-text-primary"
               aria-label="Close"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -145,6 +145,7 @@ export default function CourtFeedbackButton({
                   onChange={(e) => setMessage(e.target.value)}
                   maxLength={MAX_MESSAGE}
                   rows={5}
+                  aria-label="Your feedback"
                   placeholder="Share your thoughts here..."
                   autoFocus
                   className="w-full resize-none rounded-xl border border-black/10 bg-surface p-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-secondary focus:border-teal"
@@ -154,6 +155,7 @@ export default function CourtFeedbackButton({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   maxLength={MAX_EMAIL}
+                  aria-label="Email (optional)"
                   placeholder="Email (optional)"
                   className="mt-3 w-full rounded-xl border border-black/10 bg-surface p-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-secondary focus:border-teal"
                 />

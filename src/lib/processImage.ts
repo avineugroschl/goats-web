@@ -86,8 +86,12 @@ function canvasToWebp(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("WebP encode failed"));
+        if (!blob) return reject(new Error("WebP encode failed"));
+        // A browser that cannot write WebP hands back a PNG, which can be
+        // many times larger. Use a JPEG instead; the business uploads send
+        // the blob's own type.
+        if (blob.type === "image/webp") return resolve(blob);
+        canvas.toBlob((jpg) => (jpg ? resolve(jpg) : reject(new Error("Image encode failed"))), "image/jpeg", QUALITY);
       },
       "image/webp",
       QUALITY

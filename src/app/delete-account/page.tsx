@@ -3,6 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 
 export const metadata = {
+  alternates: { canonical: "https://www.goatssportsapp.com/delete-account" },
   title: "Delete your account",
 };
 
@@ -39,13 +40,13 @@ export default function DeleteAccount() {
             <p className="mb-4">
               To stop listing a court, sign in to{" "}
               <Link href="/my-courts" className="font-medium text-teal hover:underline">My courts</Link>,
-              choose Manage plan next to the court, and cancel. The court stays in the app until the
+open the court, and cancel under Plan. The court stays in the app until the
               end of the month you paid for.
             </p>
             <p>
               To delete your business account itself, sign in to{" "}
               <Link href="/my-courts/delete" className="font-medium text-teal hover:underline">My courts</Link>{" "}
-              and choose Delete account at the bottom of the page. Your player account in the app is
+              and choose Delete account in the account menu. Your player account in the app is
               separate and isn&apos;t affected.
             </p>
           </div>

@@ -5,18 +5,17 @@
 // the court's dashboard (/my-courts/c/<courtId>). An account with exactly one
 // court and nothing else waiting goes straight to that dashboard.
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { doc, getDoc } from "firebase/firestore";
-import { bizDb } from "@/lib/firebase";
 import { useBusinessAuth } from "@/lib/business-auth";
 import { PageLoading, SignIn } from "@/components/listing/SignIn";
 import { SiteNav } from "@/components/site/SiteNav";
-import { MAX_DRAFTS, STEPS, TXT } from "@/lib/listings/config";
+import { LIST_AS_FORM, MAX_DRAFTS, STEPS, TXT } from "@/lib/listings/config";
 import { OWN } from "@/lib/owners/config";
 import { Draft, deleteDraft, listDrafts } from "@/lib/listings/drafts";
 import { Listing, listListings, listingState, shortDate } from "@/lib/listings/status";
-import { OwnerRequest, ToolsMirror, listMyRequests, listMyTools, toolsState, withdrawRequest } from "@/lib/owners/status";
+import { CourtBrief, OwnerRequest, ToolsMirror, courtsBrief, listMyRequests, listMyTools, toolsState, withdrawRequest } from "@/lib/owners/status";
 import { textLink as link } from "@/components/owners/links";
 
 const T = TXT.my;
@@ -78,7 +77,11 @@ function Tile({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo} alt="" className="h-16 w-24 shrink-0 rounded-[8px] border border-line object-cover" />
         ) : (
-          <span className="block h-16 w-24 shrink-0 rounded-[8px] border border-line bg-surface-variant" aria-hidden="true" />
+          // No photo to show (a claim not yet approved, a draft without one):
+          // the crowned goat, small, so the box reads as meant (Avi, 2026-12-14).
+          <span className="flex h-16 w-24 shrink-0 items-center justify-center rounded-[8px] border border-line bg-rail" aria-hidden="true">
+            <Image src="/app-icon.png" alt="" width={72} height={72} className="h-9 w-9 rounded-[8px]" />
+          </span>
         )}
         <div className="min-w-0">
           <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -100,7 +103,7 @@ function Tile({
   );
 }
 
-type Owned = { courtId: string; name: string; photo: string | null; ownerAccountId: string | null };
+type Owned = CourtBrief;
 
 export default function MyCourtsPage() {
   const { user, loading } = useBusinessAuth();
@@ -120,23 +123,13 @@ export default function MyCourtsPage() {
       listMyTools(uid).catch(() => ({})),
     ]);
     const mineListings = l.filter((x) => x.admin !== "free"); // a court Avi made free is no longer the owner's to manage
-    // The court docs this account runs or asked for: the verified badge
-    // (`ownerAccountId`, the one owner field) and the current photo and name.
-    const ids = [...new Set([...mineListings.map((x) => x.courtId), ...r.filter((x) => x.status === "approved" || x.status === "pending").map((x) => x.courtId)])];
-    const docs = await Promise.all(ids.map((id) => getDoc(doc(bizDb, "courts", id)).catch(() => null)));
-    const byId: Record<string, Owned> = {};
-    docs.forEach((s, i) => {
-      if (!s?.exists()) return;
-      byId[ids[i]] = {
-        courtId: ids[i],
-        name: String(s.get("name") || ""),
-        photo: (s.get("photoUrlCard") as string) || (s.get("photoUrl") as string) || null,
-        ownerAccountId: (s.get("ownerAccountId") as string) || null,
-      };
-    });
+    // The courts this account runs or asked for: the verified badge, the
+    // name, and the photo only where it already runs the court. Asked from
+    // the server; a business account cannot read court records itself.
+    const byId: Record<string, Owned> = (await courtsBrief({}).catch(() => ({ courts: {} }))).courts;
     // One court and nothing else to show: its dashboard is the page they want.
     // "?all=1" (the dashboard's "All courts" link) keeps them here.
-    const claimedIds = r.filter((x) => x.kind === "claim" && x.status === "approved" && byId[x.courtId]?.ownerAccountId === uid).map((x) => x.courtId);
+    const claimedIds = r.filter((x) => x.kind === "claim" && x.status === "approved" && byId[x.courtId]?.mine).map((x) => x.courtId);
     const only = [...new Set([...mineListings.map((x) => x.courtId), ...claimedIds])];
     const waiting = d.length > 0 || r.some((x) => x.kind === "claim" && x.status === "pending");
     if (only.length === 1 && !waiting && new URLSearchParams(window.location.search).get("all") !== "1") {
@@ -159,7 +152,7 @@ export default function MyCourtsPage() {
   if (!drafts || !listings) return <PageLoading />;
   const uid = user.uid;
 
-  const isOwner = (courtId: string) => courts[courtId]?.ownerAccountId === uid;
+  const isOwner = (courtId: string) => courts[courtId]?.mine === true;
   const pendingFor = (courtId: string) => requests.find((r) => r.courtId === courtId && r.status === "pending");
   const claimed = requests.filter((r) => r.kind === "claim" && r.status === "approved" && isOwner(r.courtId));
   const pendingClaims = requests.filter((r) => r.kind === "claim" && r.status === "pending");
@@ -217,7 +210,9 @@ export default function MyCourtsPage() {
           })}
 
           {pendingClaims.map((r) => (
-            <Tile key={r.id} photo={courts[r.courtId]?.photo} name={r.courtName} lines={[{ text: O.claimPending, tone: "off" }]}>
+            // No photo until Avi approves: the app's cover photos are not for
+            // the site, and anyone can send a request (Avi, 2026-12-14).
+            <Tile key={r.id} photo={null} name={r.courtName} lines={[{ text: O.claimPending, tone: "off" }]}>
               {asking === r.id ? (
                 <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2" role="group" aria-label={O.cancelAsk}>
                   <span className="text-[14px] text-ink">{O.cancelAsk}</span>
@@ -233,11 +228,11 @@ export default function MyCourtsPage() {
           ))}
 
           {drafts.map((d) => (
-            <Tile key={d.id} photo={d.photo?.cardUrl} name={d.form.name.trim() || T.untitled} lines={[{ text: T.draft(Math.min(d.step, STEPS.length - 1) + 1, STEPS.length), tone: "off" }]}>
+            <Tile key={d.id} photo={d.photo?.cardUrl} name={d.form.name.trim() || T.untitled} lines={[{ text: LIST_AS_FORM ? T.draftPlain : T.draft(Math.min(d.step, STEPS.length - 1) + 1, STEPS.length), tone: "off" }]}>
               {asking === d.id ? (
                 <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2" role="group" aria-label={T.removeAsk}>
                   <span className="text-[14px] text-ink">{T.removeAsk}</span>
-                  <button type="button" className={link} onClick={async () => { await deleteDraft(d.id); setAsking(null); refresh(uid); }}>
+                  <button type="button" className={link} onClick={async () => { await deleteDraft(d.id).catch(() => null); setAsking(null); refresh(uid); }}>
                     {T.removeYes}
                   </button>
                   <button type="button" className={link} onClick={() => setAsking(null)}>{T.removeNo}</button>

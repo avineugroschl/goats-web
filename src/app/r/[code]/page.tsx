@@ -70,21 +70,14 @@ export default function AmbassadorRedirect() {
     // sentinels without a separate documentTransform — for a click
     // counter, ±seconds of clock drift is fine).
     try {
-      void fetch(
-        `${FIRESTORE_BASE}/ambassadors/${encodeURIComponent(code)}/clicks`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fields: {
-              ts: { timestampValue: new Date().toISOString() },
-              platform: { stringValue: device },
-              userAgent: { stringValue: navigator.userAgent.slice(0, 256) },
-            },
-          }),
-          keepalive: true,
-        },
-      ).catch(() => {});
+      // Through the site's own server (api/click): a direct database request
+      // from a browser is refused.
+      void fetch("/api/click", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ code, platform: device }),
+        keepalive: true,
+      }).catch(() => {});
     } catch {
       // Network/CSP/blocker errors don't matter — user already redirected.
     }

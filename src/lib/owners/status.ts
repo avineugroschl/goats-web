@@ -109,12 +109,16 @@ export type GalleryPhoto = { id: string; url: string; mine: boolean; at: number 
 const call = <I, O>(name: string, as: "owner" | "player" = "owner") => async (input: I): Promise<O> =>
   (await httpsCallable<I, O>(as === "owner" ? bizFunctions : functions, name)(input)).data;
 
-type Contact = { contactName: string; role: string; phone: string; note: string };
+type Contact = { contactName: string; role: string; email: string; phone: string; note: string };
 type Asked = { status: "pending" | "approved"; requestId?: string };
 
 export const requestClaim = call<Contact & { courtId: string }, Asked>("ownerClaimRequest");
 export const requestVerify = call<Contact & { listingId: string }, Asked>("ownerVerifyRequest");
 export const withdrawRequest = call<{ requestId: string }, { ok: boolean }>("ownerWithdraw");
+// What a business account may know about a court before it runs it. The
+// photo is null unless the account already runs the court (ownerCourtsBrief).
+export type CourtBrief = { name: string; mine: boolean; taken: boolean; listed: boolean; photo: string | null };
+export const courtsBrief = call<{ courtId?: string }, { courts: Record<string, CourtBrief> }>("ownerCourtsBrief");
 export const loadCourtHome = call<{ courtId: string }, CourtHome>("ownerCourtHome");
 export const updateOwnedCourt = call<
   { courtId: string; form: ListingForm; photo: ListingPhoto | null },
@@ -135,7 +139,7 @@ export async function uploadGalleryPhoto(uid: string, file: File): Promise<{ url
   const blob = await processCourtGalleryImage(file);
   const storagePath = `listing_photos/${uid}/gallery_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.webp`;
   const r = ref(bizStorage, storagePath);
-  await uploadBytes(r, blob, { contentType: "image/webp" });
+  await uploadBytes(r, blob, { contentType: blob.type || "image/webp" });
   return { url: await getDownloadURL(r), storagePath };
 }
 export const startTools = call<{ courtId: string }, { url: string }>("venueToolsCheckout");
@@ -154,6 +158,8 @@ export type AdminOwnerRow = OwnerRequest & {
   ownerEmail: string;
   contactName: string;
   role: string;
+  // The email typed on the form; older requests have none.
+  contactEmail: string;
   phone: string;
   note: string;
   createdAt: number | null;

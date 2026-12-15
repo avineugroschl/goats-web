@@ -8,7 +8,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { box, card, cardTitle, courtStatus, useCourt } from "@/components/owners/CourtShell";
+import { box, card, cardTitle, courtStatus, useCourt, useBackFromAway } from "@/components/owners/CourtShell";
 import { primaryLink, quietLink } from "@/components/owners/links";
 import { LISTING_PRICE, TXT } from "@/lib/listings/config";
 import { OWN, TOOLS_PRICE } from "@/lib/owners/config";
@@ -29,6 +29,7 @@ export default function PlanPage() {
   const ts = toolsState(home.tools, Date.now());
   const status = courtStatus(home);
 
+  useBackFromAway(() => setBusy(false));
   async function leaveFor(get: () => Promise<{ url: string }>) {
     setBusy(true);
     setFailed(false);
@@ -61,6 +62,7 @@ export default function PlanPage() {
     : ts.kind === "ending" ? (ts.date ? D.toolsEnding(shortDate(ts.date)) : D.toolsOnNoDate)
     : ts.kind === "pastDue" ? D.toolsPastDue(shortDate(ts.date))
     : D.toolsOff;
+  const toolsPaid = ts.kind !== "off"; // on, ending or past due
   const open = home.listing && !home.listing.admin; // a listing that is still the owner's to change
   const confirm = (ask: string, yes: string, run: () => void) => (
     <span className="flex flex-wrap items-center gap-3" role="group" aria-label={ask}>
@@ -93,6 +95,7 @@ export default function PlanPage() {
             <div>
               <p className="text-[16px] font-bold text-ink">{D.planTools}, {TOOLS_PRICE.label}</p>
               <p className={`mt-0.5 text-[15px] ${ts.kind === "pastDue" ? "text-coral-dark" : "text-text-secondary"}`}>{toolsLine}</p>
+              {toolsPaid && home.listing && <p className="mt-0.5 text-[14px] text-text-secondary">{D.toolsWithListing}</p>}
             </div>
             {ts.kind === "off" ? (
               <Link href={`/my-courts/c/${home.courtId}/announcements`} className={`${quietLink} ${small}`}>{D.addTools}</Link>
@@ -110,7 +113,7 @@ export default function PlanPage() {
               <div className={row}>
                 <div className="max-w-[36em]">
                   <p className="text-[16px] font-bold text-ink">{home.listing!.hidden ? D.show : D.hide}</p>
-                  <p className="mt-0.5 text-[15px] text-text-secondary">{home.listing!.hidden ? D.showBody : D.hideBody}</p>
+                  <p className="mt-0.5 text-[15px] text-text-secondary">{home.listing!.hidden ? D.showBody : D.hideBody}{toolsPaid ? ` ${D.hideTools}` : ""}</p>
                 </div>
                 <button type="button" disabled={busy} className={`${home.listing!.hidden ? primaryLink : quietLink} ${small}`} onClick={() => act(() => ownerListingAction({ listingId: home.listing!.id, action: home.listing!.hidden ? "show" : "hide" }))}>
                   {home.listing!.hidden ? D.show : D.hide}
@@ -121,7 +124,7 @@ export default function PlanPage() {
               <div className={row}>
                 <div className="max-w-[36em]">
                   <p className="text-[16px] font-bold text-ink">{D.del}</p>
-                  <p className="mt-0.5 text-[15px] text-text-secondary">{D.delBody}</p>
+                  <p className="mt-0.5 text-[15px] text-text-secondary">{D.delBody}{toolsPaid ? ` ${D.delTools}` : ""}</p>
                 </div>
                 {asking
                   ? confirm(D.delAsk, D.delYes, () => act(() => ownerListingAction({ listingId: home.listing!.id, action: "delete", confirm: true }), () => window.location.assign("/my-courts?all=1")))

@@ -8,7 +8,19 @@
 // Never import this from a "use client" component — Admin SDK is Node-only.
 import type { Firestore } from "firebase-admin/firestore";
 
+import type { App } from "firebase-admin/app";
+
 let cachedDb: Firestore | null | undefined;
+let cachedApp: App | null | undefined;
+
+/** The Admin app itself (for checking sign-ins and issuing App Check passes). */
+export async function getAdminApp(): Promise<App | null> {
+  if (cachedApp !== undefined) return cachedApp;
+  await getAdminDb();
+  if (cachedDb === null) return (cachedApp = null);
+  const { getApps } = await import("firebase-admin/app");
+  return (cachedApp = getApps()[0] ?? null);
+}
 
 export async function getAdminDb(): Promise<Firestore | null> {
   if (cachedDb !== undefined) return cachedDb;

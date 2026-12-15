@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: T.metaTitle,
   description: T.metaDescription,
   alternates: { canonical: "https://www.goatssportsapp.com/advertise" },
+  openGraph: { title: T.metaTitle, description: T.metaDescription, url: "https://www.goatssportsapp.com/advertise", images: [{ url: "/site/og.jpg", width: 1200, height: 630, alt: "Pickup basketball at an outdoor court" }] },
 };
 
 const wrap = "mx-auto max-w-[1344px] px-5 sm:px-8";

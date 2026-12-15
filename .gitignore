@@ -9,3 +9,7 @@ tsconfig.tsbuildinfo
 _image-originals/
 .vercel
 .env*
+
+# local notes, not part of the site
+ai-tells-audit.md
+.claude/

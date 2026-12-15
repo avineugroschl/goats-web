@@ -248,7 +248,7 @@ export default function CourtsPage() {
     <div className="bg-paper">
     <PhotoHero current="courts" src="/site/hero-courts.jpg" alt="An empty gym with a hoop on the far wall" position="object-[50%_35%]" scrim="bg-black/35" compact onNavigate={saveScrollPosition}>
       <h1 className={heroH1}>Find your court</h1>
-      <div className="mt-6 flex h-14 w-full max-w-[640px] items-center gap-3 rounded-full bg-white px-5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.5)]">
+      <div className="mt-6 flex h-14 w-full max-w-[640px] items-center gap-3 rounded-full bg-white px-5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-teal shadow-[0_10px_30px_-12px_rgba(0,0,0,0.5)]">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="shrink-0 text-text-secondary" aria-hidden="true">
           <circle cx="9" cy="9" r="5.5" />
           <path d="M13.5 13.5L17 17" />
@@ -308,7 +308,7 @@ export default function CourtsPage() {
                         setLocationLabel(base.label);
                       }
                     }}
-                    className="flex h-8 w-8 items-center justify-center self-center rounded-full text-[20px] font-normal leading-none text-text-secondary hover:bg-black/[0.05] hover:text-ink focus-visible:outline-2 focus-visible:outline-teal-dark"
+                    className="flex h-11 w-11 items-center justify-center self-center rounded-full text-[20px] font-normal leading-none text-text-secondary hover:bg-black/[0.05] hover:text-ink focus-visible:outline-2 focus-visible:outline-teal-dark"
                   >
                     &times;
                   </button>
@@ -341,6 +341,7 @@ export default function CourtsPage() {
             <input
               ref={addressInputRef}
               type="text"
+              aria-label="Address"
               placeholder="Enter an address..."
               value={customAddress}
               onChange={(e) => onAddressChange(e.target.value)}
@@ -370,10 +371,10 @@ export default function CourtsPage() {
               {suggestions.map((s, i) => (
                 <button
                   key={i}
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    selectSuggestion(s);
-                  }}
+                  type="button"
+                  // mousedown keeps the box focused; the click (mouse or keyboard) picks
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => selectSuggestion(s)}
                   className="w-full px-4 py-3 text-left text-sm text-text-primary hover:bg-surface-variant first:rounded-t-xl last:rounded-b-xl"
                 >
                   {s.text}

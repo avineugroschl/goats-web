@@ -54,8 +54,9 @@ focused screens: wordmark only, no nav.
 My courts, and its layout never changes: goat icon + G.O.A.T.S wordmark (one
 home link) at left; at right Browse courts, List a facility, Advertise, a teal
 "Get the app" pill, then the account. The account is always a round button at the
-far end, never a text link: signed out it is a person icon (goes to
-/my-courts to sign in); signed in it shows the account's initial; its menu holds the email and Sign out. That menu
+far end, never a text link, and it shows ONLY when signed in (2026-12-14: a
+site account is for facilities, so signed-out visitors see no sign-in in the
+bar; "Business sign in" is in the footer). Signed in it shows the account's initial; its menu holds the email and Sign out. That menu
 is the only place to sign out. Signed in, "My courts" is its own link in the bar, before "Get the app", and the first row of the phone menu (Avi, 2026-12-09: it should not hide in the account menu). Below 1024px all of it folds into "Menu".
 The bar has two looks only (Avi, 2026-12-09: "shouldn't be changing colors so much"): clear with white type at the very top of a photo hero (`overlay`), and solid cream with the hairline from the first scroll onward and on every other page. No dark glass, no charcoal over dark sections, no see-through. The layout never changes. Icon 32px desktop, 28px phone, 8px gap. The wordmark is the
 `.wordmark` class (Syne ExtraBold, +0.05em); set only size and colour. The

@@ -1,27 +1,32 @@
 "use client";
 
 // The short form behind "Claim this court" and "Get verified": who you are,
-// your role, a phone. Avi confirms by calling the venue (owners.ts).
+// your role, an email, a phone. Avi confirms by calling the venue (owners.ts).
 
 import { useState } from "react";
 import { Button, ChipGroup, Field, inputClass } from "@/components/listing/ui";
 import { OWN, ROLES, RoleId } from "@/lib/owners/config";
+import { validEmail, validPhone } from "@/lib/validate";
 
 const T = OWN.claim;
-export type Contact = { contactName: string; role: string; phone: string; note: string };
+export type Contact = { contactName: string; role: string; email: string; phone: string; note: string };
 
 export function ContactForm({
   initialPhone = "",
+  initialEmail = "",
   submitLabel,
   onSubmit,
 }: {
   initialPhone?: string;
+  // The address they signed in with; they can swap it for a work one.
+  initialEmail?: string;
   submitLabel: string;
   // Resolves to an error message, or null when it went through.
   onSubmit: (c: Contact) => Promise<string | null>;
 }) {
   const [name, setName] = useState("");
   const [role, setRole] = useState<RoleId | null>(null);
+  const [email, setEmail] = useState(initialEmail);
   const [phone, setPhone] = useState(initialPhone);
   const [note, setNote] = useState("");
   const [tried, setTried] = useState(false);
@@ -31,9 +36,10 @@ export function ContactForm({
   const problems = {
     name: name.trim() ? undefined : T.errName,
     role: role ? undefined : T.errRole,
-    phone: phone.replace(/\D/g, "").length >= 10 ? undefined : T.errPhone,
+    email: validEmail(email) ? undefined : T.errEmail,
+    phone: validPhone(phone) ? undefined : T.errPhone,
   };
-  const ok = !problems.name && !problems.role && !problems.phone;
+  const ok = !problems.name && !problems.role && !problems.email && !problems.phone;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -41,7 +47,7 @@ export function ContactForm({
     if (!ok || !role || busy) return;
     setBusy(true);
     setFailed(null);
-    const err = await onSubmit({ contactName: name.trim(), role, phone: phone.trim(), note: note.trim() });
+    const err = await onSubmit({ contactName: name.trim(), role, email: email.trim(), phone: phone.trim(), note: note.trim() });
     if (err) {
       setFailed(err);
       setBusy(false);
@@ -55,6 +61,9 @@ export function ContactForm({
       </Field>
       <Field label={T.role} required error={tried ? problems.role : undefined}>
         {() => <ChipGroup columns={3} options={ROLES} value={role} onChange={setRole} />}
+      </Field>
+      <Field label={T.email} required error={tried ? problems.email : undefined}>
+        {(id) => <input id={id} className={inputClass} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} />}
       </Field>
       <Field label={T.phone} required error={tried ? problems.phone : undefined}>
         {(id) => (

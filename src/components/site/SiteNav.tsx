@@ -6,8 +6,11 @@
 // between screens. It stays at the top of the screen as you scroll.
 // `overlay` only changes its colours at the very top of a hero photograph.
 //
-// Account: always a round button at the far end. Signed out it is a person
-// icon that goes to sign-in (/my-courts). Signed in it shows the account's
+// Account: signed out there is NO account button or sign-in link in the bar
+// (Avi, 2026-12-14): the account is only for facilities, and a person icon
+// sent players to a sign-in that does nothing for them. Sign-in is reached
+// from "List a facility", a claim link, or "Business sign in" in the footer.
+// Signed in, a round button at the far end shows the account's
 // initial and opens a small menu: the email and Sign out (the BUSINESS
 // account, the one that owns listings; see lib/business-auth). That menu is
 // the one place to sign out. Signed in, "My courts" is its own link in the
@@ -160,9 +163,10 @@ export function SiteNav({
               {T.mine}
             </Link>
           )}
-          {/* Fixed-width slot so the bar does not shift when the account loads. */}
-          <div ref={accountRef} className={`relative flex w-10 justify-end ${signedIn ? "-ml-4" : ""}`}>
-            {loading ? null : signedIn ? (
+          {/* Only for a signed-in business account; nothing when signed out. */}
+          {signedIn && (
+          <div ref={accountRef} className="relative -ml-4 flex w-10 justify-end">
+            {!loading ? (
               <>
                 <button
                   type="button"
@@ -183,23 +187,9 @@ export function SiteNav({
                   <Link role="menuitem" href="/my-courts/delete" onClick={leave} className={`${rowLink} mt-1 min-h-10 border-t border-line-warm text-[14px] font-normal text-text-secondary`}>{T.deleteAccount}</Link>
                 </div>
               </>
-            ) : (
-              // Signed out: the same round slot, with a person icon (as AllTrails
-              // does), so the account never reads as one more link in the row.
-              <Link
-                href="/my-courts"
-                onClick={leave}
-                aria-label={T.signIn}
-                title={T.signIn}
-                className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-150 ${light ? "border-white/70 text-white hover:bg-white/15" : "border-line-warm text-ink hover:border-ink"} ${focus}`}
-              >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                  <circle cx="10" cy="7.2" r="3.2" />
-                  <path d="M3.8 16.6c.9-2.7 3.3-4.2 6.2-4.2s5.300 1.5 6.200 4.200" />
-                </svg>
-              </Link>
-            )}
+            ) : null}
           </div>
+          )}
         </div>
 
         {/* Phone and tablet: one menu button. */}
@@ -227,17 +217,15 @@ export function SiteNav({
           </Link>
         ))}
         <a href="/download" onClick={getApp} className={rowLink}>{T.app}</a>
-        <div className="mt-1 border-t border-line-warm pt-1">
-          {signedIn ? (
+        {signedIn && (
+          <div className="mt-1 border-t border-line-warm pt-1">
             <>
               <p className="truncate px-3 pb-1 pt-2 text-[13px] text-text-secondary">{email}</p>
               <button type="button" onClick={out} className={rowLink}>{T.signOut}</button>
               <Link href="/my-courts/delete" onClick={leave} className={`${rowLink} text-[14px] font-normal text-text-secondary`}>{T.deleteAccount}</Link>
             </>
-          ) : (
-            <Link href="/my-courts" onClick={leave} className={rowLink}>{T.signIn}</Link>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       <QrModal open={qr} onClose={() => setQr(false)} />
     </header>

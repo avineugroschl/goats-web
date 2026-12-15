@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Footer from "@/components/Footer";
 import { CourtRow } from "@/components/site/CourtRow";
@@ -24,6 +25,9 @@ const PITCH_ICONS = [
   <g key="players"><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.900 1.500 5.500 4.500" /><circle cx="17" cy="9" r="2.4" /><path d="M16 14.600c2.400.200 4 1.500 4.600 4" /></g>,
   <g key="simple"><circle cx="12" cy="12" r="9" /><path d="M8 12.500l2.800 2.800L16 9.500" /></g>,
 ];
+
+// The root layout no longer sets a canonical for every page (2026-12-14).
+export const metadata: Metadata = { alternates: { canonical: "https://www.goatssportsapp.com" } };
 
 export default function Home() {
   return (

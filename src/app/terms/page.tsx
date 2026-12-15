@@ -3,6 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 
 export const metadata = {
+  alternates: { canonical: "https://www.goatssportsapp.com/terms" },
   title: "Terms of Service",
 };
 
@@ -13,7 +14,7 @@ export default function TermsOfService() {
 
       <article className="mx-auto max-w-3xl px-6 py-12 sm:px-12">
         <h1 className="font-display mb-2 text-3xl font-extrabold text-white sm:text-4xl">Terms of Service</h1>
-        <p className="mb-12 text-sm text-white/30">Last updated: August 16, 2026</p>
+        <p className="mb-12 text-sm text-white/30">Last updated: December 14, 2026</p>
 
         <div className="space-y-10 text-sm leading-relaxed text-white/60">
           <Section title="1. Acceptance of Terms">
@@ -125,9 +126,30 @@ export default function TermsOfService() {
             </p>
           </Section>
 
-          <Section title="8. Payments and Refunds">
-            <p className="mb-3">The Service offers two types of paid subscriptions:</p>
+          <Section title="5A. Court Listings, Claimed Courts and Venue Tools">
+            <p className="mb-3">
+              Facilities use the website through a business account, which is separate from a player account in the
+              app. If you list, claim or manage a court, you additionally agree to the following:
+            </p>
             <ul className="list-disc space-y-1.5 pl-5">
+              <li>You are authorized to act for the facility, and the details and photos you provide are accurate and yours to use.</li>
+              <li>A court listing is a paid monthly subscription. The court appears in the app once payment is made. You can cancel at any time; the court stays in the app through the end of the period you paid for and is then removed. Deleting a listing removes it at once, and the current period is not refunded.</li>
+              <li>Claiming a court that is already in the app is free. We may confirm that you run the facility, including by contacting it at its publicly listed phone number, and we may decline a request.</li>
+              <li>Changes you make to a court appear in the app right away. You are responsible for them, and we may edit or undo them.</li>
+              <li>Venue tools are an optional paid monthly subscription for verified owners: court announcements, promos and push notifications to players who follow the court (maximum 2 per day, relevant content only, nothing misleading). Venue tools end when you cancel them, when you no longer manage the court, or when the court&apos;s listing ends.</li>
+              <li>We may remove a listing, a verified owner or venue tools at any time for inaccurate or misleading content or any other violation of these terms.</li>
+            </ul>
+          </Section>
+
+          <Section title="8. Payments and Refunds">
+            <p className="mb-3">The Service offers the following paid subscriptions:</p>
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li>
+                <strong className="font-semibold text-white/80">Court listings and venue tools</strong> are processed by
+                Stripe through our website. By subscribing, you agree to Stripe&apos;s terms of service. Fees are
+                billed monthly in advance and are non-refundable for partial billing periods, except where we remove
+                a listing ourselves and choose to refund the most recent payment.
+              </li>
               <li>
                 <strong className="font-semibold text-white/80">Court Operator subscriptions</strong> are processed by Stripe
                 through our website. By subscribing as a court operator, you agree to Stripe&apos;s terms of service.

@@ -237,13 +237,13 @@ export default function OperatorLanding() {
 
             <div className="mt-8 border-t border-dash-border pt-6 text-center">
               <p className="mb-3 text-sm text-white/40">
-                Don&apos;t have an operator account?
+                Want your facility on G.O.A.T.S?
               </p>
               <Link
-                href="/operator/signup"
+                href="/list-a-court"
                 className="inline-flex items-center gap-2 font-display text-sm font-bold text-coral transition-colors hover:text-coral-dark"
               >
-                Become a Court Operator
+List your facility
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>

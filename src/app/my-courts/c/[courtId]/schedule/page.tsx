@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/listing/ui";
-import { Locked, box, card, cardLead, cardTitle, useCourt, useOpen } from "@/components/owners/CourtShell";
+import { LoadFailed, Locked, box, card, cardLead, cardTitle, useCourt, useOpen } from "@/components/owners/CourtShell";
 import { useAction } from "@/components/owners/useAction";
 import { OWN } from "@/lib/owners/config";
 import { Hours, Special, Week, loadToolsPage, saveSchedule } from "@/lib/owners/status";
@@ -30,8 +30,12 @@ export default function SchedulePage() {
   const a = useAction(() => undefined);
   const courtId = home.courtId;
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [timeErr, setTimeErr] = useState(false);
+  const [again, setAgain] = useState(0);
   useEffect(() => {
     if (!open) return;
+    setLoadFailed(false);
     loadToolsPage({ courtId }).then((p) => {
       const s = p.schedule;
       setEnabled(Boolean(s?.enabled));
@@ -40,13 +44,16 @@ export default function SchedulePage() {
       setWeek(s && Object.keys(s.week).length ? s.week : Object.fromEntries(DAYS.map((d) => [d, USUAL])));
       setSpecial(s?.special ?? {});
       setReady(true);
-    }).catch(() => setReady(true));
-  }, [open, courtId]);
+    }).catch(() => setLoadFailed(true));
+  }, [open, courtId, again]);
 
   if (!open) return <Locked section="schedule" />;
+  if (!ready && loadFailed) return <LoadFailed onRetry={() => setAgain((n) => n + 1)} />;
   if (!ready) return <div className="h-64 animate-pulse rounded-[10px] bg-surface-variant" aria-hidden="true" />;
 
   const today = new Date().toLocaleDateString("en-CA");
+  const blank = (h: unknown) => { const x = h as { open?: string; close?: string; closed?: boolean } | null; return Boolean(x) && !x!.closed && (!x!.open || !x!.close); };
+  const timesMissing = Object.values(week).some(blank) || Object.values(special).some(blank);
   const setDay = (d: string, v: Hours | null) => { a.clear(); setWeek((w) => ({ ...w, [d]: v })); };
   const setOne = (d: string, v: Special[string] | null) => {
     a.clear();
@@ -134,9 +141,10 @@ export default function SchedulePage() {
       </section>
 
       <div className="pt-6">
-        <Button variant="accent" busy={a.busy} className="min-w-[160px]" onClick={() => a.run(async () => { await saveSchedule({ courtId, enabled, week, special }); return D.schedSaved; })}>
+        <Button variant="accent" busy={a.busy} className="min-w-[160px]" onClick={() => { if (timesMissing) { setTimeErr(true); return; } setTimeErr(false); a.run(async () => { await saveSchedule({ courtId, enabled, week, special }); return D.schedSaved; }); }}>
           {a.busy ? D.saving : D.schedSave}
         </Button>
+        {timeErr && timesMissing && <p role="alert" className="mt-3 text-[14px] font-medium text-coral-dark">{D.schedTimes}</p>}
         {a.line}
       </div>
     </div>
