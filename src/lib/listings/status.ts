@@ -93,6 +93,8 @@ const call = <I, O>(name: string, as: "owner" | "player" = "owner") => async (in
 
 export const suggestAddress = call<{ input: string; token: string }, { suggestions: Suggestion[] }>("listingAddressSuggest");
 export const resolveAddress = call<{ placeId: string; token: string }, { address: string; lat: number; lng: number; nearby: NearbyCourt[] }>("listingAddressResolve");
+// The emailed sign-in link is sent by our own server (branded email).
+export const sendSignInLink = call<{ email: string; path: string }, { ok: boolean }>("businessSignInLink");
 export const startCheckout = call<{ listingId: string }, { url: string }>("listingCheckout");
 export const openPortal = call<Record<string, never>, { url: string }>("listingPortal");
 export const updateListing = call<{ listingId: string; form: ListingForm; photo: ListingPhoto }, { ok: boolean }>("listingUpdate");

@@ -83,6 +83,7 @@ export const TXT = {
     expired: "That link has already been used or is too old. Enter your email for a new one.",
     notReady: "Sign-in is not available yet.",
     errEmail: "Enter a valid email address",
+    errTooMany: "Too many links requested. Try again in a few minutes.",
     errOther: "That did not work. Try again.",
   },
   live: {

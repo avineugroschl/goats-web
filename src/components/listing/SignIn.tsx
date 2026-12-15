@@ -17,7 +17,8 @@
 
 import { useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
-import { GoogleAuthProvider, sendSignInLinkToEmail, signInWithPopup } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { sendSignInLink } from "@/lib/listings/status";
 import { BUSINESS_READY, USING_EMULATORS, bizAuth } from "@/lib/firebase";
 import { rememberLinkEmail, useBusinessAuth } from "@/lib/business-auth";
 import { TXT } from "@/lib/listings/config";
@@ -40,12 +41,12 @@ export function SignIn({ title = T.title }: { title?: string }) {
     setBusy(true);
     setError(null);
     try {
-      const here = window.location.origin + window.location.pathname + window.location.search;
-      await sendSignInLinkToEmail(bizAuth, to, { url: here, handleCodeInApp: true });
+      await sendSignInLink({ email: to, path: window.location.pathname + window.location.search });
       rememberLinkEmail(to);
       return true;
     } catch (e) {
-      setError((e as { code?: string }).code === "auth/invalid-email" ? T.errEmail : T.errOther);
+      const code = String((e as { code?: string }).code ?? "");
+      setError(code.includes("invalid-argument") ? T.errEmail : code.includes("resource-exhausted") ? T.errTooMany : T.errOther);
       return false;
     } finally {
       setBusy(false);
