@@ -164,8 +164,8 @@ export const OWN = {
 
     // More photos (on the Court page, under the cover photo)
     galleryTitle: "Photo gallery",
-    galleryLead: "Optional. Add as many additional photos as you like. They show in the court's gallery on the app.",
-    galleryLocked: "Verified courts can add as many photos as they like.",
+    galleryLead: "Optional. Add more photos of the court. They show in its gallery in the app.",
+    galleryLocked: "Verified courts can add more photos to their gallery.",
     addPhotos: "Add photos",
     uploadingN: (n: number, of: number) => `Uploading ${n} of ${of}`,
     removePhoto: "Remove",

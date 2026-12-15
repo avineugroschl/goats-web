@@ -134,7 +134,7 @@ export default function TermsOfService() {
             <ul className="list-disc space-y-1.5 pl-5">
               <li>You are authorized to act for the facility, and the details and photos you provide are accurate and yours to use.</li>
               <li>A court listing is a paid monthly subscription. The court appears in the app once payment is made. You can cancel at any time; the court stays in the app through the end of the period you paid for and is then removed. Deleting a listing removes it at once, and the current period is not refunded.</li>
-              <li>Claiming a court that is already in the app is free. We may confirm that you run the facility, including by contacting it at its publicly listed phone number, and we may decline a request.</li>
+              <li>Claiming a court that is already in the app is free. We may confirm that you run the facility before approving a claim, and we may decline a request.</li>
               <li>Changes you make to a court appear in the app right away. You are responsible for them, and we may edit or undo them.</li>
               <li>Venue tools are an optional paid monthly subscription for verified owners: court announcements, promos and push notifications to players who follow the court (maximum 2 per day, relevant content only, nothing misleading). Venue tools end when you cancel them, when you no longer manage the court, or when the court&apos;s listing ends.</li>
               <li>We may remove a listing, a verified owner or venue tools at any time for inaccurate or misleading content or any other violation of these terms.</li>

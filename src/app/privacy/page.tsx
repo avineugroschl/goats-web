@@ -50,7 +50,7 @@ export default function PrivacyPolicy() {
             </p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li><span className="text-white/80">Account Information:</span> The email address you sign in with (through Google or an emailed sign-in link).</li>
-              <li><span className="text-white/80">Verification Details:</span> When you ask to claim a court or to be verified, your name, role, email address, phone number and any note you add. We use these only to confirm that you run the facility, which may include calling the facility&apos;s publicly listed number.</li>
+              <li><span className="text-white/80">Verification Details:</span> When you ask to claim a court or to be verified, your name, role, email address, phone number and any note you add. We use these only to confirm that you run the facility.</li>
               <li><span className="text-white/80">Court Content:</span> The details, photos, schedule, announcements and promos you publish. These are shown publicly in the app and on the website.</li>
               <li><span className="text-white/80">Payment Information:</span> Processed by Stripe. We keep a customer reference and the status of your subscription, not your card number. Stripe&apos;s privacy policy applies to payment data.</li>
               <li><span className="text-white/80">Advertising Inquiries:</span> The name, email address and message you send through the advertising form, used to reply to you.</li>
@@ -69,7 +69,6 @@ export default function PrivacyPolicy() {
               <li>To enable the player rating system</li>
               <li>To deliver push notifications about court activity and operator announcements</li>
               <li>To process operator, court listing and venue tools payments via Stripe</li>
-              <li>To confirm that a person asking to manage a court runs that facility</li>
               <li>To verify Golden G.O.A.T. subscription status and unlock premium features for subscribers</li>
               <li>To enable court management features for operators</li>
               <li>To moderate content, investigate reports, and enforce our Terms of Service, including reviewing chat messages, comments, photos, and other user-submitted content</li>
