@@ -65,8 +65,8 @@ export default function PlanPage() {
   const toolsPaid = ts.kind !== "off"; // on, ending or past due
   const open = home.listing && !home.listing.admin; // a listing that is still the owner's to change
   const confirm = (ask: string, yes: string, run: () => void) => (
-    <span className="flex flex-wrap items-center gap-3" role="group" aria-label={ask}>
-      <span className="text-[14px] font-medium text-ink">{ask}</span>
+    <span className="flex flex-wrap items-center gap-3 sm:shrink-0 sm:flex-nowrap" role="group" aria-label={ask}>
+      <span className="text-[14px] font-medium text-ink sm:whitespace-nowrap">{ask}</span>
       <button type="button" disabled={busy} className={danger} onClick={run}>{yes}</button>
       <button type="button" className={`${quietLink} ${small}`} onClick={() => setAsking(false)}>{D.delNo}</button>
     </span>
