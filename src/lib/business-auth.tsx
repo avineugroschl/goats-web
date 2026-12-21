@@ -11,6 +11,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { User, isSignInWithEmailLink, onAuthStateChanged, signInWithEmailLink } from "firebase/auth";
 import { BUSINESS_READY, bizAuth } from "@/lib/firebase";
+import { wakeOwnerPages } from "@/lib/owners/wake";
 
 const EMAIL_KEY = "goatsBusinessSignInEmail";
 
@@ -92,6 +93,9 @@ export function BusinessAuthProvider({ children }: { children: React.ReactNode }
     const unsub = onAuthStateChanged(bizAuth, (u) => {
       setUser(u);
       setKnown(true);
+      // A signed-in business account, on any page of the site: its owner
+      // pages are likely next, so their server functions are woken now.
+      if (u && !u.isAnonymous) wakeOwnerPages();
       if (!first) return;
       first = false;
       // An emailed link in the address is only acted on once we know nobody

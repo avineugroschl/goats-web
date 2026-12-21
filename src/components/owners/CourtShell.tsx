@@ -32,6 +32,7 @@ import { TXT } from "@/lib/listings/config";
 import { OWN, STATS_ENABLED, TOOLS_PRICE } from "@/lib/owners/config";
 import { listListings, listingState, shortDate } from "@/lib/listings/status";
 import { CourtHome, listMyRequests, loadCourtHome, startTools } from "@/lib/owners/status";
+import { wakeOwnerPages } from "@/lib/owners/wake";
 
 const D = OWN.dash;
 const S = TXT.status;
@@ -114,6 +115,9 @@ export function CourtShell({ children }: { children: React.ReactNode }) {
     setHome(null);
     reload();
   }, [signedIn, reload]);
+  // Someone working in the dashboard for a while: keep the functions behind
+  // its other tabs awake (it asks at most once every few minutes).
+  useEffect(() => { if (signedIn) wakeOwnerPages(); }, [signedIn, pathname]);
 
   if (loading) return <PageLoading />;
   if (!signedIn || !user) return <SignIn title="Sign in to see your courts" />;

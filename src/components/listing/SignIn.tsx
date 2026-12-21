@@ -15,7 +15,7 @@
 // lib/business-auth finishes the sign-in there. Opened on a different device,
 // it asks for the email once more (the "confirm" screen below).
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { sendSignInLink } from "@/lib/listings/status";
@@ -23,6 +23,7 @@ import { BUSINESS_READY, USING_EMULATORS, bizAuth } from "@/lib/firebase";
 import { rememberLinkEmail, useBusinessAuth } from "@/lib/business-auth";
 import { TXT } from "@/lib/listings/config";
 import { validEmail } from "@/lib/validate";
+import { wakeOwnerPages } from "@/lib/owners/wake";
 import { Button, Field, inputClass } from "./ui";
 
 const T = TXT.signIn;
@@ -34,6 +35,10 @@ export function SignIn({ title = T.title }: { title?: string }) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Someone looking at this screen is about to sign in: wake the server
+  // functions their next pages wait on while they do.
+  useEffect(() => { wakeOwnerPages(); }, []);
 
   // Where the emailed link comes back to: this same page, so a person who was
   // starting a listing lands back on it.
