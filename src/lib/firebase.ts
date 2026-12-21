@@ -23,7 +23,11 @@ export const USING_EMULATORS = process.env.NEXT_PUBLIC_EMULATORS === "1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAw7GKyo_FxSL0EiapGNYJoOsfXF2Jvqf0",
-  authDomain: "goat-db.firebaseapp.com",
+  // Our own address, not goat-db.firebaseapp.com, so that is what Google's
+  // sign-in window names. Works only together with the /__/auth/ rewrite in
+  // next.config.ts and the redirect address listed in Google Cloud Console
+  // (see the note there). 2026-12-20.
+  authDomain: "www.goatssportsapp.com",
   databaseURL: "https://goat-db-default-rtdb.firebaseio.com",
   projectId: USING_EMULATORS ? "demo-goats" : "goat-db",
   storageBucket: "goat-db.firebasestorage.app",

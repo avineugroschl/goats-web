@@ -236,6 +236,12 @@ export const SITE_TXT = {
     appStoreAlt: "Download on the App Store",
     playAlt: "Get it on Google Play",
     qrTitle: "Scan with your phone",
+    // The page a QR scan or a shared link lands on (/download, /r/<code>).
+    // It sends a phone on to its store by itself; this is what stays in the
+    // browser afterwards, and what someone sees if the jump is blocked.
+    getTitle: "Get the G.O.A.T.S app",
+    getLead: "The pickup basketball app. See who's playing before you go.",
+    getSite: "Go to the website",
   },
   home: {
     // Avi's original headline and line, restored 2026-11-26: a quick punchline

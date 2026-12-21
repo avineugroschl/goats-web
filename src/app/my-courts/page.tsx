@@ -8,6 +8,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useBusinessAuth } from "@/lib/business-auth";
 import { PageLoading, SignIn } from "@/components/listing/SignIn";
 import { SiteNav } from "@/components/site/SiteNav";
@@ -113,9 +114,21 @@ export default function MyCourtsPage() {
   const [requests, setRequests] = useState<OwnerRequest[]>([]);
   const [tools, setTools] = useState<Record<string, ToolsMirror>>({});
   const [courts, setCourts] = useState<Record<string, Owned>>({});
+  // False while the server's court details are still on their way. The page
+  // shows without them; they add the verified badge and any claimed courts.
+  const [briefed, setBriefed] = useState(false);
+  const router = useRouter();
   const [asking, setAsking] = useState<string | null>(null); // draft or request id awaiting confirmation
 
   const refresh = useCallback(async (uid: string) => {
+    // The courts this account runs or asked for: the verified badge, the
+    // name, and the photo only where it already runs the court. Asked from
+    // the server; a business account cannot read court records itself.
+    // Asked for at the same moment as the account's own records below, not
+    // after them: that server piece can take seconds to wake, and nothing
+    // here waits for it unless it has to (2026-12-20, My courts sat on its
+    // loading screen for 10 to 20 seconds).
+    const brief = courtsBrief({}).then((b) => b.courts).catch(() => ({} as Record<string, Owned>));
     const [d, l, r, t] = await Promise.all([
       listDrafts(uid).catch(() => []),
       listListings(uid).catch(() => []),
@@ -123,25 +136,40 @@ export default function MyCourtsPage() {
       listMyTools(uid).catch(() => ({})),
     ]);
     const mineListings = l.filter((x) => x.admin !== "free"); // a court Avi made free is no longer the owner's to manage
-    // The courts this account runs or asked for: the verified badge, the
-    // name, and the photo only where it already runs the court. Asked from
-    // the server; a business account cannot read court records itself.
-    const byId: Record<string, Owned> = (await courtsBrief({}).catch(() => ({ courts: {} }))).courts;
+    const listedIds = mineListings.map((x) => x.courtId);
+    const approvedClaims = r.filter((x) => x.kind === "claim" && x.status === "approved");
     // One court and nothing else to show: its dashboard is the page they want.
     // "?all=1" (the dashboard's "All courts" link) keeps them here.
-    const claimedIds = r.filter((x) => x.kind === "claim" && x.status === "approved" && byId[x.courtId]?.mine).map((x) => x.courtId);
-    const only = [...new Set([...mineListings.map((x) => x.courtId), ...claimedIds])];
     const waiting = d.length > 0 || r.some((x) => x.kind === "claim" && x.status === "pending");
-    if (only.length === 1 && !waiting && new URLSearchParams(window.location.search).get("all") !== "1") {
-      window.location.replace(`/my-courts/c/${only[0]}`);
-      return;
-    }
-    setDrafts(d);
-    setListings(mineListings);
-    setRequests(r);
-    setTools(t);
+    const stay = waiting || new URLSearchParams(window.location.search).get("all") === "1";
+    // Opened inside the site (no full reload), so the dashboard starts
+    // loading at once with the sign-in and database pass already in hand.
+    const openOnly = (ids: string[]) => {
+      const only = [...new Set(ids)];
+      if (stay || only.length !== 1) return false;
+      router.replace(`/my-courts/c/${only[0]}`);
+      return true;
+    };
+    // With no approved claim the courts are exactly the listings, so the
+    // answer is known without the server's.
+    if (approvedClaims.length === 0 && openOnly(listedIds)) return;
+    const show = () => {
+      setDrafts(d);
+      setListings(mineListings);
+      setRequests(r);
+      setTools(t);
+    };
+    // Shown now unless the server's answer could still send this account to
+    // a single court's dashboard (a list that flashes and leaves is worse
+    // than a moment more of loading).
+    const now = stay || approvedClaims.length === 0;
+    if (now) show();
+    const byId = await brief;
+    if (openOnly([...listedIds, ...approvedClaims.filter((x) => byId[x.courtId]?.mine).map((x) => x.courtId)])) return;
+    if (!now) show();
     setCourts(byId);
-  }, []);
+    setBriefed(true);
+  }, [router]);
 
   useEffect(() => {
     if (signedIn && user) refresh(user.uid);
@@ -157,7 +185,12 @@ export default function MyCourtsPage() {
   const claimed = requests.filter((r) => r.kind === "claim" && r.status === "approved" && isOwner(r.courtId));
   const pendingClaims = requests.filter((r) => r.kind === "claim" && r.status === "pending");
   const full = drafts.length >= MAX_DRAFTS;
-  const nothing = drafts.length === 0 && listings.length === 0 && claimed.length === 0 && pendingClaims.length === 0;
+  const rows = drafts.length + listings.length + claimed.length + pendingClaims.length;
+  // Claimed courts are only known once the server has answered. If they are
+  // all this account could have, keep loading: never "nothing here yet"
+  // above a list that is about to fill.
+  if (rows === 0 && !briefed && requests.some((r) => r.kind === "claim" && r.status === "approved")) return <PageLoading />;
+  const nothing = rows === 0;
   const manage = (href: string, urgent = false) => (
     <Link href={href} className={`${tileButton} w-full sm:w-auto ${urgent ? "bg-teal hover:bg-teal-dark" : "border border-line hover:bg-surface-variant"}`}>{OWN.dash.manage}</Link>
   );

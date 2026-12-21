@@ -1,15 +1,19 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { APP_CONFIG, getDeviceType, buildStoreUrl } from '@/lib/app-config';
 import { trackStoreClick } from '@/lib/analytics';
+import { GetAppScreen } from '@/components/site/GetAppScreen';
 
 const FIRESTORE_BASE =
   'https://firestore.googleapis.com/v1/projects/goat-db/databases/(default)/documents';
 
 export default function AmbassadorRedirect() {
   const params = useParams<{ code: string }>();
+  // The same store links the automatic jump uses (referral code included),
+  // for the buttons on the page that stays behind.
+  const [links, setLinks] = useState({ appStore: APP_CONFIG.appStoreUrl, play: APP_CONFIG.playStoreUrl });
 
   useEffect(() => {
     const rawCode = params?.code ?? '';
@@ -32,15 +36,14 @@ export default function AmbassadorRedirect() {
       if (key.startsWith('utm_')) utmParams[key] = value;
     }
 
+    const appStore = buildStoreUrl(APP_CONFIG.appStoreUrl, utmParams);
+    // Play Install Referrer surfaces the `referrer` query param to the app
+    // on first launch. Pass the bare code — Android side decodes
+    // url-encoded value and reads it directly.
+    const play = buildStoreUrl(APP_CONFIG.playStoreUrl, { ...utmParams, referrer: code });
+    setLinks({ appStore, play });
     const destination =
-      device === 'ios'
-        ? buildStoreUrl(APP_CONFIG.appStoreUrl, utmParams)
-        : device === 'android'
-          ? // Play Install Referrer surfaces the `referrer` query param to
-            // the app on first launch. Pass the bare code — Android side
-            // decodes url-encoded value and reads it directly.
-            buildStoreUrl(APP_CONFIG.playStoreUrl, { ...utmParams, referrer: code })
-          : APP_CONFIG.homeUrl;
+      device === 'ios' ? appStore : device === 'android' ? play : APP_CONFIG.homeUrl;
 
     // localStorage so iOS users can pick up the code if they come back to
     // the site after installing (web → app handoff). Non-fatal.
@@ -92,9 +95,6 @@ export default function AmbassadorRedirect() {
     window.location.href = destination;
   }, [params]);
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-dark">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-teal" />
-    </div>
-  );
+  // Shown while the jump happens and left in the browser afterwards.
+  return <GetAppScreen links={links} screen="referral_redirect" />;
 }
