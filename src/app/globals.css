@@ -57,6 +57,16 @@
   --color-surface-raised: #262626;
   --radius-media: 28px;
 
+  /* Page widths (2026-12-31). Both hold their laptop size on every laptop
+     and grow only on desktop monitors, so an iMac or a 27in screen is not a
+     small column between two empty bands. `max-w-site`: 1344 up to a 1728
+     screen, then the screen minus 192px a side, up to 2240. `max-w-list`
+     (Browse courts, court page): 880 up to a 1760 screen, up to 1120. */
+  --container-site: clamp(1344px, 100vw - 384px, 2240px);
+  --container-list: clamp(880px, 50vw, 1120px);
+  /* Large desktop monitors: one more column, larger hero. */
+  --breakpoint-3xl: 125rem;
+
   /* Font families */
   --font-display: 'Syne', sans-serif;
   --font-body: 'DM Sans', sans-serif;

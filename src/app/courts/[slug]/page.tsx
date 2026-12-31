@@ -31,16 +31,45 @@ export async function generateStaticParams() {
   return [];
 }
 
-// Court pages carry name, address and coordinates only: photos, the Take and
-// every other court detail are app-only by design (data protection). The
-// description feeds the meta tag, Open Graph, Twitter card and JSON-LD, so it
-// must not promise or leak anything beyond that.
+// Court pages carry name, address, coordinates and three facts: how many
+// baskets, indoor or outdoor, and public / membership / private (Avi,
+// 2026-12-31, for search). Photos, the Take, hours, lights, the full/half
+// court split and everything else stay app-only by design (data protection).
+// The description feeds the meta tag, Open Graph, Twitter card and JSON-LD, so
+// it must not leak anything beyond that.
+type Facts = { baskets: string | null; setting: string | null; access: string | null };
+
+function courtFacts(court: Court): Facts {
+  const n = Number(court.baskets);
+  return {
+    baskets: n > 0 ? `${n} basket${n === 1 ? "" : "s"}` : null,
+    setting: /^(indoor|outdoor)$/i.test(court.setting ?? "") ? court.setting : null,
+    // Stored values carry notes ("Membership (or day pass)"); the first word
+    // is the fact.
+    access: /^(public|membership|private)\b/i.exec(court.accessType ?? "")?.[1] ?? null,
+  };
+}
+
 function metaDescription(court: Court): string {
   const where = court.address ? ` at ${court.address}` : "";
-  return `${court.name}, pickup basketball court${where}. Get the full court info in the G.O.A.T.S app.`.slice(
-    0,
-    160
-  );
+  const f = courtFacts(court);
+  const kind = f.setting ? `${f.setting.toLowerCase()} ` : "";
+  const extra = [f.baskets, f.access?.toLowerCase()].filter(Boolean).join(", ");
+  const start = `${court.name}, ${kind}pickup basketball court${where}.${extra ? ` ${extra.charAt(0).toUpperCase()}${extra.slice(1)}.` : ""}`;
+  // The longest ending that fits what Google shows, so it never cuts mid-word.
+  const ends = [
+    " See who's checked in, hours and photos in the free G.O.A.T.S app.",
+    " Get the full court info in the G.O.A.T.S app.",
+    "",
+  ];
+  return (ends.map((e) => start + e).find((t) => t.length <= 160) ?? start).slice(0, 160);
+}
+
+// Worded the way people search: "Jaycee Park Basketball Court, Houston, TX".
+// The town matters because many parks share a name (2026-12-31).
+function pageTitle(court: Court): string {
+  const what = /basketball|\bcourts?\b/i.test(court.name) ? court.name : `${court.name} Basketball Court`;
+  return [what, court.geoCity, court.geoState].filter(Boolean).join(", ");
 }
 
 // Resolve the court for a given URL param. Returns the court, or triggers a
@@ -67,8 +96,7 @@ export async function generateMetadata({
 
   const canonical = `${SITE}${courtPath(court)}`;
   const description = metaDescription(court);
-  const area = court.geoCity ? ` in ${court.geoCity}` : "";
-  const ogTitle = `${court.name} — Basketball Court${area}`;
+  const ogTitle = pageTitle(court);
 
   return {
     title: { absolute: `${ogTitle} | G.O.A.T.S` },
@@ -100,6 +128,13 @@ function buildJsonLd(court: Court, area: { slug: string; name: string } | null) 
     description: metaDescription(court),
     sport: "Basketball",
   };
+  const f = courtFacts(court);
+  if (f.access) place.publicAccess = f.access.toLowerCase() === "public";
+  const features = [
+    f.baskets && { "@type": "LocationFeatureSpecification", name: "Baskets", value: Number(court.baskets) },
+    f.setting && { "@type": "LocationFeatureSpecification", name: `${f.setting} court`, value: true },
+  ].filter(Boolean);
+  if (features.length) place.amenityFeature = features;
   if (court.address) {
     place.address = {
       "@type": "PostalAddress",
@@ -146,11 +181,12 @@ export default async function CourtDetailsPage({
   if (!court) notFound();
   const nearby = await getNearbyCourts(court);
   const area = areaFor(court, await getCourtsForAreas());
+  const facts = Object.values(courtFacts(court)).filter(Boolean).join(" · ");
 
   return (
     <div className="bg-paper">
     <SiteNav current="courts" />
-    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-12">
+    <main className="mx-auto min-h-screen max-w-list px-5 py-8 sm:px-8 lg:py-12">
       {/* Structured data for search engines */}
       <script
         type="application/ld+json"
@@ -178,6 +214,8 @@ export default async function CourtDetailsPage({
             </a>
           )}
         </div>
+        {/* Same three facts, same order, as the home page's court cards. */}
+        {facts && <p className="mt-2 text-[17px] font-medium text-ink">{facts}</p>}
         {/* Owners claim the court here. One quiet line right under the name
             and address (moved up from the bottom of the page, Avi 2026-12-09).
             Not shown on a court a business listed, or one that already has a
@@ -245,6 +283,15 @@ export default async function CourtDetailsPage({
               </li>
             ))}
           </ul>
+          {/* The way to the town's own page. Without it nothing on the site
+              linked to town pages, only the sitemap (2026-12-31). */}
+          {court.locationSlug && court.geoCity && court.geoState && (
+            <p className="mt-5">
+              <Link href={`/basketball-courts/${court.locationSlug}`} className="rounded text-[15px] font-bold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark">
+                Basketball courts in {court.geoCity}, {court.geoState}
+              </Link>
+            </p>
+          )}
         </section>
       )}
 

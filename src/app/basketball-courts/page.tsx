@@ -58,7 +58,7 @@ export default async function BasketballCourtsIndex() {
   return (
     <div className="bg-paper">
     <SiteNav current="courts" />
-    <main className="mx-auto min-h-screen max-w-[1344px] px-5 py-8 sm:px-8 lg:py-12">
+    <main className="mx-auto min-h-screen max-w-site px-5 py-8 sm:px-8 lg:py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -68,7 +68,7 @@ export default async function BasketballCourtsIndex() {
 
       <h1 className="mb-8 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[44px]">{T.indexTitle}</h1>
 
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5">
         {tiles.map((t, i) => (
           <li key={t.slug}>
             <Link
@@ -82,7 +82,7 @@ export default async function BasketballCourtsIndex() {
                     alt=""
                     fill
                     priority={i < 3}
-                    sizes="(min-width: 1024px) 352px, 50vw"
+                    sizes="(min-width: 2000px) 420px, (min-width: 1024px) 352px, 50vw"
                     className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
                     style={t.focus ? { objectPosition: t.focus } : undefined}
                   />

@@ -263,7 +263,7 @@ export default function CourtsPage() {
         />
       </div>
     </PhotoHero>
-    <main className="mx-auto min-h-screen max-w-[880px] px-5 py-8 sm:px-8 lg:py-10">
+    <main className="mx-auto min-h-screen max-w-list px-5 py-8 sm:px-8 lg:py-10">
       {/* Get the app: the list has names and addresses; the app has the rest.
           Sits above the list header so the header stays attached to the
           list it controls (Avi, 2026-11-26). */}

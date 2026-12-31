@@ -34,7 +34,7 @@ export function PhotoHero({
       <Image src={src} alt={alt} fill priority sizes="100vw" className={`hero-photo -z-10 object-cover ${position}`} />
       <div className={`absolute inset-0 -z-10 ${scrim}`} aria-hidden="true" />
       {/* Same height on every landing page; `compact` for the directory. */}
-      <div className={`hero-rise mx-auto flex max-w-[1344px] flex-col items-center px-5 pt-[88px] text-center sm:px-8 lg:pt-[104px] ${compact ? "min-h-[400px] justify-end pb-10 lg:min-h-[460px] lg:pb-12" : "min-h-[540px] justify-center pb-16 lg:min-h-[min(660px,76vh)] lg:pb-20"}`}>{children}</div>
+      <div className={`hero-rise mx-auto flex max-w-site flex-col items-center px-5 pt-[88px] text-center sm:px-8 lg:pt-[104px] ${compact ? "min-h-[400px] justify-end pb-10 lg:min-h-[460px] lg:pb-12 3xl:min-h-[560px]" : "min-h-[540px] justify-center pb-16 lg:min-h-[min(660px,76vh)] lg:pb-20 3xl:min-h-[min(860px,70vh)]"}`}>{children}</div>
     </section>
     </>
   );
@@ -43,5 +43,5 @@ export function PhotoHero({
 // Headline and lead for every photo hero. One wide face (Archivo) on all of
 // them, so the pages read as one site; see DESIGN.md.
 export const heroH1 =
-  "max-w-[15em] font-[family-name:var(--font-headline)] text-[30px] font-extrabold leading-[1.08] tracking-[-0.01em] text-white [font-stretch:125%] [text-wrap:balance] sm:text-[42px] lg:text-[52px]";
-export const heroLead = "mt-4 max-w-[30em] text-[18px] leading-[1.45] text-white [text-wrap:balance] sm:text-[20px]";
+  "max-w-[15em] font-[family-name:var(--font-headline)] text-[30px] font-extrabold leading-[1.08] tracking-[-0.01em] text-white [font-stretch:125%] [text-wrap:balance] sm:text-[42px] lg:text-[52px] 3xl:text-[68px]";
+export const heroLead = "mt-4 max-w-[30em] text-[18px] leading-[1.45] text-white [text-wrap:balance] sm:text-[20px] 3xl:text-[23px]";

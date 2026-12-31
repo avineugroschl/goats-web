@@ -15,7 +15,7 @@ import { HOME_COURTS } from "@/lib/site/courts";
 // shown in use. The download is the only action it pushes. See DESIGN.md.
 
 const T = SITE_TXT.home;
-const wrap = "mx-auto max-w-[1344px] px-5 sm:px-8";
+const wrap = "mx-auto max-w-site px-5 sm:px-8";
 const h2 = "text-[30px] font-bold leading-[1.1] tracking-[-0.02em] [text-wrap:balance] sm:text-[40px]";
 
 // One line icon per point, in the order of T.pitch: a bolt (spontaneous),
@@ -35,7 +35,7 @@ export default function Home() {
       <main>
         <PhotoHero current="home" src="/site/hero-pickup.jpg" alt={T.heroAlt} position="object-[50%_55%]">
           <h1 className={heroH1}>{T.h1}</h1>
-          <p className={`${heroLead} max-w-[34em] sm:text-[19px]`}>{T.lead}</p>
+          <p className={`${heroLead} max-w-[34em] sm:text-[19px] 3xl:text-[23px]`}>{T.lead}</p>
           <StoreBadges onDark className="mt-7 justify-center" />
         </PhotoHero>
 
@@ -46,7 +46,7 @@ export default function Home() {
         {/* The app in use: a pinned phone whose screen changes per feature. */}
         <section className="border-t border-line-warm">
           <div className={`${wrap} py-14 lg:pb-20 lg:pt-24`}>
-            <h2 className={`${h2} mx-auto max-w-[16em] text-center text-ink lg:text-[52px] lg:leading-[1.05]`} data-reveal>{T.featuresTitle}</h2>
+            <h2 className={`${h2} mx-auto max-w-[16em] text-center text-ink lg:text-[52px] lg:leading-[1.05] 3xl:text-[60px]`} data-reveal>{T.featuresTitle}</h2>
             <div className="mt-12 lg:mt-20">
               <FeatureScroller features={T.features} />
             </div>

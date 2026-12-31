@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { getAllCourtsForStatic, getLocationGroups } from "@/lib/courts-data";
 import { courtPath } from "@/lib/slug";
-import { OTHER_SLUG, groupByArea } from "@/lib/site/metros";
+import { AREAS, OTHER_SLUG, groupByArea } from "@/lib/site/metros";
 
 const SITE = "https://www.goatssportsapp.com";
 
@@ -22,7 +22,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const hubEntries: MetadataRoute.Sitemap = groups.map((g) => ({
+  // "washington-dc" is both a town and an area; the area page is the one that
+  // opens there, so it is listed once, as an area.
+  const areaSlugs = new Set(AREAS.map((a) => a.slug));
+  const hubEntries: MetadataRoute.Sitemap = groups.filter((g) => !areaSlugs.has(g.locationSlug)).map((g) => ({
     url: `${SITE}/basketball-courts/${g.locationSlug}`,
     changeFrequency: "weekly",
     priority: 0.8,

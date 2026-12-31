@@ -66,7 +66,7 @@ export const AREA_TXT = {
   areaTitle: (name: string) => `${name} basketball courts`,
   otherTitle: "Basketball courts in other areas",
   // Search-result description only; the page itself shows just the count.
-  areaLead: (n: number) => `${n} pickup basketball courts. Get the full court info in the G.O.A.T.S app.`,
+  areaLead: (title: string, n: number) => `${title}: ${n} places to play pickup. Get the full court info in the G.O.A.T.S app.`,
   allAreas: "All areas",
   more: "More courts",
 };
@@ -135,7 +135,10 @@ export function cityOf(c: Court): { city: string; state: string } {
 // the page is one list with no heading (title "").
 export const SECTION_MIN_COURTS = 8;
 
-export function sections(courts: Court[], by: "city" | "state"): { title: string; courts: Court[] }[] {
+// `town` is the town page's address, when the heading is a town that has one.
+export type Section = { title: string; courts: Court[]; town?: string };
+
+export function sections(courts: Court[], by: "city" | "state"): Section[] {
   const map = new Map<string, Court[]>();
   for (const c of courts) {
     const { city, state } = cityOf(c);
@@ -143,10 +146,15 @@ export function sections(courts: Court[], by: "city" | "state"): { title: string
     map.set(title, [...(map.get(title) ?? []), c]);
   }
   const byName = (list: Court[]) => [...list].sort((a, b) => a.name.localeCompare(b.name));
-  const big: { title: string; courts: Court[] }[] = [];
+  const big: Section[] = [];
   const rest: Court[] = [];
   for (const [title, list] of map) {
-    if (title && list.length >= SECTION_MIN_COURTS) big.push({ title, courts: byName(list) });
+    if (title && list.length >= SECTION_MIN_COURTS) {
+      // An area with the same address as the town ("washington-dc") is the
+      // page already open, so its heading is not a link.
+      const slug = by === "city" ? list.find((c) => c.locationSlug)?.locationSlug : undefined;
+      big.push({ title, courts: byName(list), town: AREAS.some((a) => a.slug === slug) ? undefined : slug });
+    }
     else rest.push(...list);
   }
   big.sort((a, b) => b.courts.length - a.courts.length || a.title.localeCompare(b.title));

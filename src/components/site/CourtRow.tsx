@@ -34,7 +34,7 @@ export function CourtRow({ title, courts, prev, next }: { title: string; courts:
     "flex h-11 w-11 items-center justify-center rounded-full border border-line-warm bg-white text-ink transition-[border-color,opacity] duration-150 hover:border-ink disabled:opacity-35 disabled:hover:border-line-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-dark";
 
   return (
-    <section className="mx-auto max-w-[1344px] px-5 pb-12 pt-10 sm:px-8 lg:pb-20 lg:pt-12">
+    <section className="mx-auto max-w-site px-5 pb-12 pt-10 sm:px-8 lg:pb-20 lg:pt-12">
       <div className="flex items-end justify-between gap-4">
         <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[30px]">{title}</h2>
         <div className="hidden gap-2 lg:flex">
@@ -48,14 +48,14 @@ export function CourtRow({ title, courts, prev, next }: { title: string; courts:
       </div>
       <ul ref={row} className="-mx-5 mt-5 flex snap-x scroll-pl-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:scroll-pl-8 sm:px-8 lg:mx-0 lg:scroll-pl-0 lg:gap-5 lg:px-0 [&::-webkit-scrollbar]:hidden">
         {courts.map((c) => (
-          <li key={c.id} className="group w-[264px] shrink-0 snap-start lg:w-[calc((100%-60px)/4)]">
+          <li key={c.id} className="group w-[264px] shrink-0 snap-start lg:w-[calc((100%-60px)/4)] 3xl:w-[calc((100%-80px)/5)]">
             <div className="overflow-hidden rounded-card bg-surface-variant">
               <Image
                 src={c.photo}
                 alt={c.alt}
                 width={c.width}
                 height={c.height}
-                sizes="(min-width: 1024px) 270px, 264px"
+                sizes="(min-width: 2000px) 420px, (min-width: 1024px) 320px, 264px"
                 className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05] motion-reduce:transition-none"
                 style={{ objectPosition: c.focus }}
               />
