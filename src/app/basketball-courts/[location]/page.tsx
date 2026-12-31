@@ -1,7 +1,7 @@
 import { SiteNav } from "@/components/site/SiteNav";
 import Footer from "@/components/Footer";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import BackButton from "@/components/BackButton";
 import GetAppCta from "@/components/GetAppCta";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/courts-data";
 import { Court } from "@/lib/types";
 import { US_STATE_NAMES } from "@/lib/us-states";
+import { MOVED_TOWNS } from "@/lib/site/moved-towns";
 import { AREAS, AREA_TXT, OTHER_SLUG, areaFor, groupByArea, sections } from "@/lib/site/metros";
 
 const SITE = "https://www.goatssportsapp.com";
@@ -151,7 +152,11 @@ export default async function LocationHubPage({
   const area = await getAreaPage(location);
   if (area) return <AreaView area={area} />;
   const g = await getLocationBySlug(location);
-  if (!g) notFound();
+  if (!g) {
+    const moved = Object.hasOwn(MOVED_TOWNS, location) ? MOVED_TOWNS[location] : undefined;
+    if (moved) permanentRedirect(`/basketball-courts/${moved}`);
+    notFound();
+  }
   const nearby = await nearbyTowns(g);
   const parent = areaFor(g.courts[0], await getCourtsForAreas());
 
