@@ -11,23 +11,24 @@ import { StoreBadges } from "@/components/site/StoreBadges";
 import { SITE_TXT } from "@/lib/listings/config";
 import { OWN } from "@/lib/owners/config";
 import CourtFeedbackButton from "@/components/CourtFeedbackButton";
-import { getCourtBySlug, getCourtByLegacyId, getCourtsForAreas, getLocalPreviewCourt, getNearbyCourts } from "@/lib/courts-data";
+import { getCourtBySlug, getCourtByLegacyId, getCourtsForAreaLinks, getLocalPreviewCourt, getNearbyCourts } from "@/lib/courts-data";
 import { areaFor } from "@/lib/site/metros";
 
 const C = SITE_TXT.court;
 
 const SITE = "https://www.goatssportsapp.com";
 
-// Statically prerender every court at build; regenerate each page ~daily and
+// Statically prerender every court at build; keep each page 30 days (an
+// edit refreshes it right away through /api/revalidate) and
 // render newly-added courts on first request (then cache) via dynamicParams.
-export const revalidate = 86400;
+export const revalidate = 2592000;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  // Deliberately empty: dynamicParams + the 24h revalidate above mean every
+  // Deliberately empty: dynamicParams + the 30-day revalidate above mean every
   // court page renders on first request and then stays cached, so build time
   // no longer scales with the court count (388 today, 5,000+ planned). The
-  // cost is one ISR MISS per court per day, paid by that page's first visitor.
+  // cost is one ISR MISS per court per month, paid by that page's first visitor.
   return [];
 }
 
@@ -180,7 +181,7 @@ export default async function CourtDetailsPage({
   const court = await resolveCourt(slug);
   if (!court) notFound();
   const nearby = await getNearbyCourts(court);
-  const area = areaFor(court, await getCourtsForAreas());
+  const area = areaFor(court, await getCourtsForAreaLinks(court));
   const facts = Object.values(courtFacts(court)).filter(Boolean).join(" · ");
 
   return (

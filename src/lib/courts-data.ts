@@ -116,6 +116,33 @@ async function fetchCollection(source: Source): Promise<Court[]> {
   return fetchCollectionCached(source);
 }
 
+// The list behind "Courts nearby" and the area links on court and town pages.
+// Its own cache entry on purpose (2026-12-31): a page inherits the shortest
+// lifetime and every tag of what it reads, so using the list above made all
+// ~2,800 court pages expire every 6h AND on any single court edit, which ate
+// Vercel's monthly CPU allowance. This one is never dropped by an edit, so a
+// nearby list can lag; the court's own facts never do (/api/revalidate
+// refreshes that court's page and its town page).
+const LINK_COURTS_CACHE_SECONDS = 30 * 24 * 60 * 60;
+const linkCollectionCached = unstable_cache(
+  async (source: Source) => {
+    const courts = await fetchCollectionUncached(source);
+    // A failed read comes back empty. Never keep that for 30 days.
+    if (source === "courts" && courts.length === 0) throw new Error("empty court list");
+    return courts;
+  },
+  ["courts-collection-links-v1"],
+  { revalidate: LINK_COURTS_CACHE_SECONDS }
+);
+
+async function fetchLinkCollection(source: Source): Promise<Court[]> {
+  try {
+    return await linkCollectionCached(source);
+  } catch {
+    return fetchCollection(source);
+  }
+}
+
 // One city/borough's courts by a single equality query — a hub render costs
 // that hub's courts, not the whole directory. Falls back to the cached full
 // list only when the Admin SDK isn't configured.
@@ -215,11 +242,13 @@ export async function getAppCourts(): Promise<Court[]> {
 // Every court across both collections, deduped by slug (app `courts` wins
 // over `web_courts` if a court was graduated but not yet removed). Used by
 // generateStaticParams + the sitemap.
-export async function getAllCourtsForStatic(): Promise<Court[]> {
+export async function getAllCourtsForStatic(
+  read: (source: Source) => Promise<Court[]> = fetchCollection
+): Promise<Court[]> {
   const results: Court[] = [];
   const seen = new Set<string>();
   for (const source of SOURCES) {
-    const courts = await fetchCollection(source);
+    const courts = await read(source);
     for (const court of courts) {
       const key = court.slug || court.id;
       if (seen.has(key)) continue;
@@ -305,6 +334,15 @@ export async function getCourtsForAreas(): Promise<Court[]> {
   return courts;
 }
 
+// The same list from the 30-day copy, for a court or town page that only needs
+// to know which area it belongs to (see fetchLinkCollection). `of` goes in as
+// it is now: a court added since that copy was made would otherwise have no area.
+export async function getCourtsForAreaLinks(of: Court): Promise<Court[]> {
+  const courts = [...(await getAllCourtsForStatic(fetchLinkCollection)).filter((c) => c.id !== of.id), of];
+  if (process.env.NEXT_PUBLIC_EMULATORS === "1") return [...courts, ...(await localPreviewCourts())];
+  return courts;
+}
+
 export async function getLocationBySlug(
   locationSlug: string
 ): Promise<LocationGroup | null> {
@@ -376,9 +414,9 @@ export async function getLocalPreviewCourt(slugOrId: string): Promise<Court | nu
 }
 
 // Courts nearest to a point, for the "Courts nearby" list on a court page.
-// Uses the cached collection read (no extra Firestore cost per page).
+// Uses the 30-day list (no extra Firestore cost per page, see fetchLinkCollection).
 export async function getNearbyCourts(of: Pick<Court, "id" | "latitude" | "longitude">, count = 6): Promise<(Court & { miles: number })[]> {
-  let all = await getAppCourts();
+  let all = await fetchLinkCollection("courts");
   if (process.env.NEXT_PUBLIC_EMULATORS === "1") {
     all = [...all, ...(await localPreviewCourts())]; // local test mode, see above
   }

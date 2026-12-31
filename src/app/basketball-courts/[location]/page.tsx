@@ -8,6 +8,7 @@ import GetAppCta from "@/components/GetAppCta";
 import { courtPath } from "@/lib/slug";
 import {
   getCourtsForAreas,
+  getCourtsForAreaLinks,
   getLocationGroups,
   getLocationBySlug,
   getNearbyCourts,
@@ -20,7 +21,9 @@ import { AREAS, AREA_TXT, OTHER_SLUG, areaFor, groupByArea, sections } from "@/l
 
 const SITE = "https://www.goatssportsapp.com";
 
-export const revalidate = 86400;
+// 30 days for a town page; an edit to one of its courts refreshes it right away
+// (/api/revalidate). Area pages read the 6h court list, so they stay fresher.
+export const revalidate = 2592000;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
@@ -158,7 +161,7 @@ export default async function LocationHubPage({
     notFound();
   }
   const nearby = await nearbyTowns(g);
-  const parent = areaFor(g.courts[0], await getCourtsForAreas());
+  const parent = areaFor(g.courts[0], await getCourtsForAreaLinks(g.courts[0]));
 
   return (
     <div className="bg-paper">
